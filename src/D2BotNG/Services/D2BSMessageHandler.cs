@@ -248,7 +248,13 @@ public class D2BSMessageHandler : BackgroundService
 
             case "CDKeyRD":
                 if (ReportedKeyName(profile, args) is { } rdKey)
-                    _messageService.AddMessage(profile.Name, $"Realm down on key: {rdKey}", MessageColor.ColorRed);
+                    await HandleCDKeyRealmDownAsync(profile, rdKey);
+                break;
+
+            // kolbot's starter sends this on a realm down, just before CDKeyRD, which is what
+            // counts it. D2Bot# had no handler either; matched here only so it isn't logged as an
+            // unhandled command on every realm down.
+            case "updateCount":
                 break;
 
             case "store":
@@ -601,6 +607,16 @@ public class D2BSMessageHandler : BackgroundService
             await _keyListRepository.HoldKeyAsync(profile.KeyList, keyName);
         }
         _messageService.AddMessage(profile.Name, $"Key disabled: {keyName}", MessageColor.ColorRed);
+    }
+
+    /// <summary>Counts a realm down against the key (shown as "RD: n" on the Keys page).</summary>
+    private async Task HandleCDKeyRealmDownAsync(Profile profile, string keyName)
+    {
+        _messageService.AddMessage(profile.Name, $"Realm down on key: {keyName}", MessageColor.ColorRed);
+        if (string.IsNullOrEmpty(profile.KeyList)) return;
+
+        if (await _keyListRepository.RecordRealmDownAsync(profile.KeyList, keyName))
+            await _profileEngine.BroadcastKeyListsSnapshotAsync();
     }
 
     private async Task HandleStartAsync(string[] args)

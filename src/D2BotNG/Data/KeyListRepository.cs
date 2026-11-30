@@ -55,6 +55,16 @@ public class KeyListRepository : FileRepository<KeyList, KeyListCollection>, IHa
         }
     }
 
+    /// <summary>Increments a key's realm-down count. Returns false when the key is unknown.</summary>
+    public Task<bool> RecordRealmDownAsync(string keyListName, string keyName) =>
+        MutateAllAsync(lists =>
+        {
+            var key = lists.FirstOrDefault(l => GetKey(l) == keyListName)?.Keys.FirstOrDefault(k => k.Name == keyName);
+            if (key == null) return false;
+            key.RealmDowns++;
+            return true;
+        });
+
     public async Task HoldKeyAsync(string keyListName, string keyName)
     {
         var all = await GetAllAsync();
