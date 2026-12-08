@@ -191,6 +191,7 @@ export function buildMultiProfileActionItems({
   const hidableNames: string[] = []; // active + window visible
   const stoppedNames: string[] = []; // for delete
   const keyHolderNames: string[] = []; // for release key
+  const runningNames: string[] = []; // for trigger mule
   const hasScheduleEnabled = profiles.some((p) => p.scheduleEnabled);
   const hasScheduleDisabled = profiles.some((p) => !p.scheduleEnabled);
 
@@ -206,6 +207,7 @@ export function buildMultiProfileActionItems({
     if (state === RunState.STOPPED || state === undefined)
       stoppedNames.push(profile.name);
     if (status?.keyName) keyHolderNames.push(profile.name);
+    if (state === RunState.RUNNING) runningNames.push(profile.name);
   }
 
   return [
@@ -250,6 +252,16 @@ export function buildMultiProfileActionItems({
       icon: ArrowPathIcon,
       onClick: () => actions.resetStats.mutate(names),
     },
+    // Trigger Mule — only the running profiles; the rest are skipped
+    ...(runningNames.length > 0
+      ? [
+          {
+            label: `Trigger Mule (${runningNames.length})`,
+            icon: CubeIcon,
+            onClick: () => actions.triggerMule.mutate(runningNames),
+          },
+        ]
+      : []),
     ...(keyHolderNames.length > 0
       ? [
           {
