@@ -38,11 +38,20 @@ import { TooltipLine, useTooltipTextStyle } from "./TooltipText";
  * D2R graphics (`_profilehd.json`) are black at 75% with padding [20, 12, 20, 12] around 36pt
  * text — kept in proportion to the font here — and legacy graphics (`_profilesd.json`) black at
  * 50% with no padding at all. Neither draws a border.
+ *
+ * Those values are NOT used as-is: they suit a dark, low-contrast game scene, but here the
+ * tooltip floats over item grids, panel art and table text, which showed through and clashed
+ * with the coloured lines. The blur does most of the work — it keeps the see-through look while
+ * removing the detail that clashed — so the opacity only needs a modest raise, and the legacy
+ * style gets a sliver of padding so its text does not sit on the edge.
  */
 const TOOLTIP_STYLE = {
   hd: { backgroundColor: "rgba(0, 0, 0, 0.75)", padding: "0.33em 0.56em" },
-  sd: { backgroundColor: "rgba(0, 0, 0, 0.5)", padding: "0" },
+  sd: { backgroundColor: "rgba(0, 0, 0, 0.65)", padding: "0.15em 0.3em" },
 } as const;
+
+/** Blurs whatever the panel lets through, so it reads as texture rather than competing detail. */
+const TOOLTIP_BACKDROP = "blur(4px)";
 
 /** A copied image's background: opaque, since nothing shows through a PNG. */
 const IMAGE_BACKGROUND = "rgb(0, 0, 0)";
@@ -168,6 +177,7 @@ export const ItemTooltipContent = memo(function ItemTooltipContent({
         ...textStyle,
         backgroundColor: forImage ? IMAGE_BACKGROUND : panel.backgroundColor,
         padding: forImage ? TOOLTIP_STYLE.hd.padding : panel.padding,
+        backdropFilter: forImage ? undefined : TOOLTIP_BACKDROP,
       }}
     >
       {/* Item header */}
