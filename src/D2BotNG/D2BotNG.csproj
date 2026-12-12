@@ -204,7 +204,7 @@
     beside this one.
   -->
   <ItemGroup>
-    <PackageReference Include="D2ItemToolkit" Version="0.5.2" />
+    <PackageReference Include="D2ItemToolkit" Version="0.5.3" />
   </ItemGroup>
 
 </Project>
