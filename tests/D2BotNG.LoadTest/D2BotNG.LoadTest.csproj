@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>default</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <RootNamespace>D2BotNG.LoadTest</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- One fake game is one process, and a run starts ~150 of them: keep each small. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The referenced app project sets these for publishing; neither applies here. -->
+    <PublishSingleFile>false</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- For the event-stream protos, and for export-fixture and bench-ingest, which use the
+         app's own capture store. The load itself talks to the manager over WM_COPYDATA and the
+         event stream alone, so any manager build can be measured, old or new. -->
+    <ProjectReference Include="..\..\src\D2BotNG\D2BotNG.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A UI-like subscriber to the event stream, to time status updates end to end. -->
+    <PackageReference Include="Grpc.Net.Client" Version="2.76.0" />
+    <PackageReference Include="Grpc.Net.Client.Web" Version="2.76.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

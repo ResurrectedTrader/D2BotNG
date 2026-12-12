@@ -1,0 +1,3582 @@
+{
+  "schemaVersion": 2,
+  "gameId": "fixture",
+  "keyframe": true,
+  "updatedAt": "1797099642100",
+  "identity": {
+    "difficulty": 2,
+    "charFlags": 3112,
+    "gameType": 1
+  },
+  "progression": {
+    "difficulty": 2,
+    "quests": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      20
+    ],
+    "waypoints": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ]
+  },
+  "player": {
+    "classId": 3,
+    "flagsEx": 33554560,
+    "name": "LoadTest",
+    "skills": [
+      {
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 1,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 2,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 3,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 97,
+        "hard": 1,
+        "level": 5
+      },
+      {
+        "skill": 98,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 99,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 101,
+        "hard": 1,
+        "level": 5
+      },
+      {
+        "skill": 104,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 107,
+        "hard": 1,
+        "level": 5
+      },
+      {
+        "skill": 108,
+        "hard": 20,
+        "level": 21
+      },
+      {
+        "skill": 109,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 112,
+        "hard": 20,
+        "level": 24
+      },
+      {
+        "skill": 113,
+        "hard": 20,
+        "level": 21
+      },
+      {
+        "skill": 115,
+        "hard": 20,
+        "level": 21
+      },
+      {
+        "skill": 117,
+        "hard": 3,
+        "level": 7
+      },
+      {
+        "skill": 119,
+        "level": 2
+      },
+      {
+        "skill": 120,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 124,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 217,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 218,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 219,
+        "hard": 1,
+        "level": 2
+      },
+      {
+        "skill": 220,
+        "hard": 1,
+        "level": 2
+      }
+    ],
+    "area": 1,
+    "stats": [
+      {
+        "value": "136"
+      },
+      {
+        "id": 1,
+        "value": "25"
+      },
+      {
+        "id": 2,
+        "value": "140"
+      },
+      {
+        "id": 3,
+        "value": "259"
+      },
+      {
+        "id": 4
+      },
+      {
+        "id": 5
+      },
+      {
+        "id": 7,
+        "value": "1035"
+      },
+      {
+        "id": 9,
+        "value": "306"
+      },
+      {
+        "id": 11,
+        "value": "2730"
+      },
+      {
+        "id": 12,
+        "value": "83"
+      },
+      {
+        "id": 13,
+        "value": "944617431"
+      },
+      {
+        "id": 14,
+        "value": "23019"
+      },
+      {
+        "id": 15,
+        "value": "676669"
+      },
+      {
+        "id": 29
+      },
+      {
+        "id": 30
+      },
+      {
+        "id": 39,
+        "value": "198"
+      },
+      {
+        "id": 40,
+        "value": "10"
+      },
+      {
+        "id": 41,
+        "value": "163"
+      },
+      {
+        "id": 42
+      },
+      {
+        "id": 43,
+        "value": "169"
+      },
+      {
+        "id": 44,
+        "value": "10"
+      },
+      {
+        "id": 45,
+        "value": "212"
+      },
+      {
+        "id": 46,
+        "value": "10"
+      },
+      {
+        "id": 80
+      },
+      {
+        "id": 96,
+        "value": "58"
+      },
+      {
+        "id": 99,
+        "value": "55"
+      },
+      {
+        "id": 105,
+        "value": "55"
+      }
+    ],
+    "containers": {
+      "equipped": {
+        "width": 13,
+        "height": 1,
+        "items": [
+          {
+            "unitType": 4,
+            "classId": 520,
+            "code": "amu",
+            "quality": 7,
+            "itemFlags": 8388625,
+            "format": 101,
+            "fileIndex": 117,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 39,
+                    "value": "50"
+                  },
+                  {
+                    "id": 40,
+                    "value": "10"
+                  },
+                  {
+                    "id": 48,
+                    "value": "3"
+                  },
+                  {
+                    "id": 49,
+                    "value": "6"
+                  },
+                  {
+                    "id": 89,
+                    "value": "3"
+                  },
+                  {
+                    "id": 99,
+                    "value": "20"
+                  }
+                ]
+              }
+            ],
+            "title": "Amulet",
+            "gid": 4,
+            "location": 1,
+            "x": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 24
+          },
+          {
+            "unitType": 4,
+            "classId": 522,
+            "code": "rin",
+            "quality": 4,
+            "itemFlags": 8388625,
+            "format": 101,
+            "magicPrefix": [
+              1060,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              231,
+              0,
+              0
+            ],
+            "gfxIndex": 3,
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 9,
+                    "value": "29952"
+                  },
+                  {
+                    "id": 21,
+                    "value": "13"
+                  },
+                  {
+                    "id": 23,
+                    "value": "13"
+                  },
+                  {
+                    "id": 159,
+                    "value": "13"
+                  }
+                ]
+              }
+            ],
+            "title": "Bahamut's Ring of Performance",
+            "gid": 10,
+            "location": 1,
+            "x": 6,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 85
+          },
+          {
+            "unitType": 4,
+            "classId": 522,
+            "code": "rin",
+            "quality": 6,
+            "itemFlags": 8388625,
+            "format": 101,
+            "rarePrefix": 168,
+            "rareSuffix": 129,
+            "magicPrefix": [
+              1139,
+              987,
+              1100
+            ],
+            "magicSuffix": [
+              182,
+              380,
+              0
+            ],
+            "gfxIndex": 3,
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "id": 19,
+                    "value": "52"
+                  },
+                  {
+                    "id": 41,
+                    "value": "25"
+                  },
+                  {
+                    "id": 43,
+                    "value": "28"
+                  },
+                  {
+                    "id": 118,
+                    "value": "1"
+                  }
+                ]
+              }
+            ],
+            "title": "Ring",
+            "gid": 11,
+            "location": 1,
+            "x": 7,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 88
+          },
+          {
+            "unitType": 4,
+            "classId": 316,
+            "code": "stu",
+            "quality": 2,
+            "itemFlags": 75499537,
+            "format": 101,
+            "magicPrefix": [
+              20638,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "stateNo": 171,
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 2,
+                    "value": "6"
+                  },
+                  {
+                    "id": 11,
+                    "value": "3840"
+                  },
+                  {
+                    "id": 35,
+                    "value": "3"
+                  },
+                  {
+                    "id": 96,
+                    "value": "25"
+                  },
+                  {
+                    "id": 99,
+                    "value": "25"
+                  },
+                  {
+                    "id": 105,
+                    "value": "25"
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 31,
+                    "value": "34"
+                  },
+                  {
+                    "id": 72,
+                    "value": "28"
+                  },
+                  {
+                    "id": 73,
+                    "value": "32"
+                  },
+                  {
+                    "id": 194,
+                    "value": "2"
+                  }
+                ]
+              }
+            ],
+            "sockets": [
+              {
+                "unitType": 4,
+                "classId": 616,
+                "code": "r07",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 45,
+                        "value": "30"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Tal Rune",
+                "gid": 14,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 614,
+                "code": "r05",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 27,
+                        "value": "15"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Eth Rune",
+                "gid": 15,
+                "x": 1,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              }
+            ],
+            "title": "Studded Leather",
+            "gid": 13,
+            "location": 1,
+            "x": 3,
+            "w": 2,
+            "h": 3,
+            "itemLevel": 17
+          },
+          {
+            "unitType": 4,
+            "classId": 342,
+            "code": "tbt",
+            "quality": 6,
+            "itemFlags": 8388625,
+            "format": 101,
+            "rarePrefix": 167,
+            "rareSuffix": 103,
+            "magicPrefix": [
+              896,
+              1057,
+              1159
+            ],
+            "magicSuffix": [
+              396,
+              423,
+              262
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 9,
+                    "value": "9216"
+                  },
+                  {
+                    "id": 16,
+                    "value": "95"
+                  },
+                  {
+                    "id": 45,
+                    "value": "27"
+                  },
+                  {
+                    "id": 96,
+                    "value": "30"
+                  },
+                  {
+                    "id": 99,
+                    "value": "10"
+                  },
+                  {
+                    "id": 201,
+                    "value": "14",
+                    "layer": 2437
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 31,
+                    "value": "12"
+                  },
+                  {
+                    "id": 72,
+                    "value": "17"
+                  },
+                  {
+                    "id": 73,
+                    "value": "18"
+                  }
+                ]
+              }
+            ],
+            "title": "Light Plated Boots",
+            "gid": 22,
+            "location": 1,
+            "x": 9,
+            "w": 2,
+            "h": 2,
+            "itemLevel": 88
+          },
+          {
+            "unitType": 4,
+            "classId": 348,
+            "code": "hbl",
+            "quality": 6,
+            "itemFlags": 8388625,
+            "format": 101,
+            "rarePrefix": 188,
+            "rareSuffix": 117,
+            "magicPrefix": [
+              894,
+              1119,
+              1156
+            ],
+            "magicSuffix": [
+              278,
+              377,
+              313
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "value": "23"
+                  },
+                  {
+                    "id": 7,
+                    "value": "768"
+                  },
+                  {
+                    "id": 16,
+                    "value": "61"
+                  },
+                  {
+                    "id": 39,
+                    "value": "30"
+                  },
+                  {
+                    "id": 45,
+                    "value": "9"
+                  },
+                  {
+                    "id": 79,
+                    "value": "59"
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 31,
+                    "value": "12"
+                  },
+                  {
+                    "id": 72,
+                    "value": "24"
+                  },
+                  {
+                    "id": 73,
+                    "value": "24"
+                  }
+                ]
+              }
+            ],
+            "title": "Plated Belt",
+            "gid": 25,
+            "location": 1,
+            "x": 8,
+            "w": 2,
+            "h": 1,
+            "itemLevel": 88
+          },
+          {
+            "unitType": 4,
+            "classId": 383,
+            "code": "xtg",
+            "quality": 7,
+            "itemFlags": 8388625,
+            "format": 101,
+            "fileIndex": 105,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 16,
+                    "value": "24"
+                  },
+                  {
+                    "id": 27,
+                    "value": "25"
+                  },
+                  {
+                    "id": 31,
+                    "value": "10"
+                  },
+                  {
+                    "id": 48,
+                    "value": "1"
+                  },
+                  {
+                    "id": 49,
+                    "value": "6"
+                  },
+                  {
+                    "id": 92,
+                    "value": "5"
+                  },
+                  {
+                    "id": 105,
+                    "value": "20"
+                  },
+                  {
+                    "id": 126,
+                    "value": "1",
+                    "layer": 1
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 31,
+                    "value": "47"
+                  },
+                  {
+                    "id": 72,
+                    "value": "17"
+                  },
+                  {
+                    "id": 73,
+                    "value": "18"
+                  }
+                ]
+              }
+            ],
+            "title": "Battle Gauntlets",
+            "gid": 32,
+            "location": 1,
+            "x": 10,
+            "w": 2,
+            "h": 2,
+            "itemLevel": 85
+          },
+          {
+            "unitType": 4,
+            "classId": 395,
+            "code": "xh9",
+            "quality": 3,
+            "itemFlags": 75499537,
+            "format": 101,
+            "fileIndex": 4,
+            "magicPrefix": [
+              20581,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 75,
+                    "value": "10"
+                  }
+                ]
+              },
+              {
+                "stateNo": 171,
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 1,
+                    "value": "10"
+                  },
+                  {
+                    "id": 89,
+                    "value": "2"
+                  },
+                  {
+                    "id": 127,
+                    "value": "1"
+                  },
+                  {
+                    "id": 138,
+                    "value": "2"
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 31,
+                    "value": "89"
+                  },
+                  {
+                    "id": 72,
+                    "value": "43"
+                  },
+                  {
+                    "id": 73,
+                    "value": "40"
+                  },
+                  {
+                    "id": 194,
+                    "value": "2"
+                  }
+                ]
+              }
+            ],
+            "sockets": [
+              {
+                "unitType": 4,
+                "classId": 618,
+                "code": "r09",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 41,
+                        "value": "30"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Ort Rune",
+                "gid": 57,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 621,
+                "code": "r12",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 34,
+                        "value": "7"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Sol Rune",
+                "gid": 58,
+                "x": 1,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              }
+            ],
+            "title": "Grim Helm",
+            "gid": 56,
+            "location": 1,
+            "x": 1,
+            "w": 2,
+            "h": 2,
+            "itemLevel": 85
+          },
+          {
+            "unitType": 4,
+            "classId": 13,
+            "code": "gwn",
+            "quality": 4,
+            "itemFlags": 8388753,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              560,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 204,
+                    "value": "19261",
+                    "layer": 4610
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 21,
+                    "value": "5"
+                  },
+                  {
+                    "id": 22,
+                    "value": "11"
+                  },
+                  {
+                    "id": 72,
+                    "value": "15"
+                  },
+                  {
+                    "id": 73,
+                    "value": "15"
+                  }
+                ]
+              }
+            ],
+            "title": " Grim Wand of Weaken",
+            "gid": 62,
+            "location": 1,
+            "x": 11,
+            "w": 1,
+            "h": 2,
+            "itemLevel": 28
+          },
+          {
+            "unitType": 4,
+            "classId": 17,
+            "code": "wsp",
+            "quality": 4,
+            "itemFlags": 8388689,
+            "format": 101,
+            "magicPrefix": [
+              1218,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              174,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 105,
+                    "value": "10"
+                  },
+                  {
+                    "id": 107,
+                    "value": "1",
+                    "layer": 119
+                  },
+                  {
+                    "id": 188,
+                    "value": "3",
+                    "layer": 24
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 21,
+                    "value": "10"
+                  },
+                  {
+                    "id": 22,
+                    "value": "17"
+                  },
+                  {
+                    "id": 68,
+                    "value": "10"
+                  },
+                  {
+                    "id": 72,
+                    "value": "70"
+                  },
+                  {
+                    "id": 73,
+                    "value": "70"
+                  }
+                ]
+              }
+            ],
+            "title": "Rose Branded War Scepter of the Apprentice",
+            "gid": 63,
+            "location": 1,
+            "x": 4,
+            "w": 2,
+            "h": 3,
+            "itemLevel": 84
+          },
+          {
+            "unitType": 4,
+            "classId": 410,
+            "code": "pa3",
+            "quality": 3,
+            "itemFlags": 75499601,
+            "format": 101,
+            "fileIndex": 7,
+            "autoAffix": 1441,
+            "magicPrefix": [
+              20507,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 16,
+                    "value": "5"
+                  },
+                  {
+                    "id": 39,
+                    "value": "28"
+                  },
+                  {
+                    "id": 41,
+                    "value": "28"
+                  },
+                  {
+                    "id": 43,
+                    "value": "28"
+                  },
+                  {
+                    "id": 45,
+                    "value": "28"
+                  },
+                  {
+                    "id": 75,
+                    "value": "10"
+                  }
+                ]
+              },
+              {
+                "stateNo": 171,
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 16,
+                    "value": "50"
+                  },
+                  {
+                    "id": 39,
+                    "value": "13"
+                  },
+                  {
+                    "id": 41,
+                    "value": "13"
+                  },
+                  {
+                    "id": 43,
+                    "value": "43"
+                  },
+                  {
+                    "id": 45,
+                    "value": "13"
+                  },
+                  {
+                    "id": 114,
+                    "value": "10"
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 20,
+                    "value": "20"
+                  },
+                  {
+                    "id": 31,
+                    "value": "27"
+                  },
+                  {
+                    "id": 72,
+                    "value": "42"
+                  },
+                  {
+                    "id": 73,
+                    "value": "40"
+                  },
+                  {
+                    "id": 194,
+                    "value": "3"
+                  }
+                ]
+              }
+            ],
+            "sockets": [
+              {
+                "unitType": 4,
+                "classId": 617,
+                "code": "r08",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 39,
+                        "value": "35"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Ral Rune",
+                "gid": 65,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 618,
+                "code": "r09",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 41,
+                        "value": "35"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Ort Rune",
+                "gid": 66,
+                "x": 1,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 616,
+                "code": "r07",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 45,
+                        "value": "35"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Tal Rune",
+                "gid": 67,
+                "x": 2,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              }
+            ],
+            "title": "Heraldic Shield",
+            "gid": 64,
+            "location": 1,
+            "x": 5,
+            "w": 2,
+            "h": 4,
+            "itemLevel": 85
+          }
+        ]
+      },
+      "inventory": {
+        "width": 10,
+        "height": 4,
+        "items": [
+          {
+            "unitType": 4,
+            "classId": 603,
+            "code": "cm1",
+            "quality": 4,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              1116,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              401,
+              0,
+              0
+            ],
+            "gfxIndex": 2,
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 39,
+                    "value": "11"
+                  },
+                  {
+                    "id": 96,
+                    "value": "3"
+                  }
+                ]
+              }
+            ],
+            "title": "Ruby Small Charm of Inertia",
+            "gid": 9,
+            "location": 3,
+            "x": 9,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 82
+          },
+          {
+            "unitType": 4,
+            "classId": 603,
+            "code": "cm1",
+            "quality": 4,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              349,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 7,
+                    "value": "4352"
+                  }
+                ]
+              }
+            ],
+            "title": " Small Charm of Vita",
+            "gid": 17,
+            "location": 3,
+            "x": 9,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 85
+          },
+          {
+            "unitType": 4,
+            "classId": 603,
+            "code": "cm1",
+            "quality": 4,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              1133,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              389,
+              0,
+              0
+            ],
+            "gfxIndex": 2,
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "id": 41,
+                    "value": "6"
+                  }
+                ]
+              }
+            ],
+            "title": "Ocher Small Charm of Strength",
+            "gid": 28,
+            "location": 3,
+            "x": 9,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 80
+          },
+          {
+            "unitType": 4,
+            "classId": 603,
+            "code": "cm1",
+            "quality": 4,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              1133,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              349,
+              0,
+              0
+            ],
+            "gfxIndex": 2,
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 7,
+                    "value": "5120"
+                  },
+                  {
+                    "id": 41,
+                    "value": "6"
+                  }
+                ]
+              }
+            ],
+            "title": "Ocher Small Charm of Vita",
+            "gid": 29,
+            "location": 3,
+            "x": 9,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 85
+          },
+          {
+            "unitType": 4,
+            "classId": 603,
+            "code": "cm1",
+            "quality": 4,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              1116,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              257,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 2,
+                    "value": "1"
+                  },
+                  {
+                    "id": 39,
+                    "value": "11"
+                  }
+                ]
+              }
+            ],
+            "title": "Ruby Small Charm of Dexterity",
+            "gid": 37,
+            "location": 3,
+            "x": 8,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 87
+          },
+          {
+            "unitType": 4,
+            "classId": 603,
+            "code": "cm1",
+            "quality": 4,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              885,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              348,
+              0,
+              0
+            ],
+            "gfxIndex": 2,
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 7,
+                    "value": "3584"
+                  },
+                  {
+                    "id": 31,
+                    "value": "28"
+                  }
+                ]
+              }
+            ],
+            "title": "Stalwart Small Charm of Sustenance",
+            "gid": 38,
+            "location": 3,
+            "x": 8,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 88
+          },
+          {
+            "unitType": 4,
+            "classId": 151,
+            "code": "9vo",
+            "quality": 3,
+            "itemFlags": 8390672,
+            "format": 101,
+            "fileIndex": 5,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 64,
+                "stats": [
+                  {
+                    "id": 19,
+                    "value": "2"
+                  },
+                  {
+                    "id": 75,
+                    "value": "12"
+                  }
+                ]
+              },
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 23,
+                    "value": "14"
+                  },
+                  {
+                    "id": 24,
+                    "value": "53"
+                  },
+                  {
+                    "id": 72,
+                    "value": "56"
+                  },
+                  {
+                    "id": 73,
+                    "value": "50"
+                  },
+                  {
+                    "id": 194,
+                    "value": "4"
+                  }
+                ]
+              }
+            ],
+            "sockets": [
+              {
+                "unitType": 4,
+                "classId": 617,
+                "code": "r08",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 48,
+                        "value": "5"
+                      },
+                      {
+                        "id": 49,
+                        "value": "30"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Ral Rune",
+                "gid": 40,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 612,
+                "code": "r03",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 138,
+                        "value": "2"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Tir Rune",
+                "gid": 41,
+                "x": 1,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 616,
+                "code": "r07",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 57,
+                        "value": "154"
+                      },
+                      {
+                        "id": 58,
+                        "value": "154"
+                      },
+                      {
+                        "id": 59,
+                        "value": "125"
+                      },
+                      {
+                        "id": 326,
+                        "value": "1"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Tal Rune",
+                "gid": 42,
+                "x": 2,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 621,
+                "code": "r12",
+                "quality": 2,
+                "itemFlags": 10485784,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 21,
+                        "value": "9"
+                      },
+                      {
+                        "id": 23,
+                        "value": "9"
+                      },
+                      {
+                        "id": 159,
+                        "value": "9"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Sol Rune",
+                "gid": 43,
+                "x": 3,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              }
+            ],
+            "title": "Superior Bill",
+            "gid": 39,
+            "location": 3,
+            "x": 5,
+            "w": 2,
+            "h": 4,
+            "itemLevel": 88
+          },
+          {
+            "unitType": 4,
+            "classId": 519,
+            "code": "ibk",
+            "quality": 2,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              1,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 70,
+                    "value": "16"
+                  }
+                ]
+              }
+            ],
+            "title": "Tome of Identify",
+            "gid": 44,
+            "location": 3,
+            "x": 8,
+            "y": 2,
+            "w": 1,
+            "h": 2,
+            "itemLevel": 7
+          },
+          {
+            "unitType": 4,
+            "classId": 518,
+            "code": "tbk",
+            "quality": 2,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 70,
+                    "value": "18"
+                  }
+                ]
+              }
+            ],
+            "title": "Tome of Town Portal",
+            "gid": 45,
+            "location": 3,
+            "x": 7,
+            "w": 1,
+            "h": 2,
+            "itemLevel": 7
+          },
+          {
+            "unitType": 4,
+            "classId": 543,
+            "code": "key",
+            "quality": 2,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 70,
+                    "value": "12"
+                  }
+                ]
+              }
+            ],
+            "title": "Key",
+            "gid": 46,
+            "location": 3,
+            "x": 7,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 543,
+            "code": "key",
+            "quality": 2,
+            "itemFlags": 8388624,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "statsLists": [
+              {
+                "flags": 2147483648,
+                "stats": [
+                  {
+                    "id": 70,
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "title": "Key",
+            "gid": 47,
+            "location": 3,
+            "x": 7,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 85
+          },
+          {
+            "unitType": 4,
+            "classId": 516,
+            "code": "rvl",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Full Rejuvenation Potion",
+            "gid": 152,
+            "location": 3,
+            "x": 4,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 516,
+            "code": "rvl",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Full Rejuvenation Potion",
+            "gid": 329,
+            "location": 3,
+            "x": 4,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 515,
+            "code": "rvs",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Rejuvenation Potion",
+            "gid": 316,
+            "location": 3,
+            "x": 3,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 516,
+            "code": "rvl",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Full Rejuvenation Potion",
+            "gid": 376,
+            "location": 3,
+            "x": 2,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 486,
+            "location": 3,
+            "x": 4,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 553,
+            "location": 3,
+            "x": 3,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 144703504,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 554,
+            "location": 3,
+            "x": 4,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 144703504,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 555,
+            "location": 3,
+            "x": 3,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          }
+        ]
+      },
+      "cube": {
+        "width": 3,
+        "height": 4
+      },
+      "belt": {
+        "width": 4,
+        "height": 4,
+        "items": [
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 144704528,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 48,
+            "location": 2,
+            "x": 3,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 144704528,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 49,
+            "location": 2,
+            "x": 3,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 10486800,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 50,
+            "location": 2,
+            "x": 3,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 51,
+            "location": 2,
+            "x": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 144704528,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 52,
+            "location": 2,
+            "x": 2,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 144704528,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 53,
+            "location": 2,
+            "x": 2,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 10486800,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 54,
+            "location": 2,
+            "x": 2,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 596,
+            "code": "mp5",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Mana Potion",
+            "gid": 55,
+            "location": 2,
+            "x": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 144704529,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 103,
+            "location": 2,
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 10486801,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 303,
+            "location": 2,
+            "x": 1,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 10486801,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 135,
+            "location": 2,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 10485776,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 547,
+            "location": 2,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 144703504,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 548,
+            "location": 2,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 144703504,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 549,
+            "location": 2,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 144703504,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 550,
+            "location": 2,
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          },
+          {
+            "unitType": 4,
+            "classId": 591,
+            "code": "hp5",
+            "quality": 2,
+            "itemFlags": 144703504,
+            "format": 101,
+            "magicPrefix": [
+              0,
+              0,
+              0
+            ],
+            "magicSuffix": [
+              0,
+              0,
+              0
+            ],
+            "title": "Super Healing Potion",
+            "gid": 551,
+            "location": 2,
+            "x": 1,
+            "w": 1,
+            "h": 1,
+            "itemLevel": 1
+          }
+        ]
+      },
+      "stash": {
+        "pages": [
+          {
+            "gold": 676669,
+            "width": 6,
+            "height": 8,
+            "items": [
+              {
+                "unitType": 4,
+                "classId": 549,
+                "code": "box",
+                "quality": 2,
+                "itemFlags": 8388624,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "ÿc4Horadric Cube",
+                "gid": 1,
+                "location": 7,
+                "w": 2,
+                "h": 2,
+                "itemLevel": 13
+              },
+              {
+                "unitType": 4,
+                "classId": 615,
+                "code": "r06",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Ith Rune",
+                "gid": 2,
+                "location": 7,
+                "y": 3,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 610,
+                "code": "r01",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "El Rune",
+                "gid": 3,
+                "location": 7,
+                "y": 2,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 623,
+                "code": "r14",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Dol Rune",
+                "gid": 5,
+                "location": 7,
+                "x": 1,
+                "y": 6,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 627,
+                "code": "r18",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Ko Rune",
+                "gid": 6,
+                "location": 7,
+                "y": 7,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 632,
+                "code": "r23",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Mal Rune",
+                "gid": 7,
+                "location": 7,
+                "y": 6,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 631,
+                "code": "r22",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Um Rune",
+                "gid": 8,
+                "location": 7,
+                "x": 2,
+                "y": 5,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 520,
+                "code": "amu",
+                "quality": 4,
+                "itemFlags": 8388624,
+                "format": 101,
+                "magicPrefix": [
+                  1335,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  313,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 7,
+                        "value": "1280"
+                      },
+                      {
+                        "id": 83,
+                        "value": "1",
+                        "layer": 6
+                      }
+                    ]
+                  }
+                ],
+                "title": "Magekiller's Amulet of the Jackal",
+                "gid": 12,
+                "location": 7,
+                "x": 2,
+                "y": 6,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 88
+              },
+              {
+                "unitType": 4,
+                "classId": 619,
+                "code": "r10",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Thul Rune",
+                "gid": 16,
+                "location": 7,
+                "x": 1,
+                "y": 7,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 394,
+                "code": "zhb",
+                "quality": 7,
+                "itemFlags": 8388624,
+                "format": 101,
+                "fileIndex": 246,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "value": "20"
+                      },
+                      {
+                        "id": 3,
+                        "value": "20"
+                      },
+                      {
+                        "id": 16,
+                        "value": "185"
+                      },
+                      {
+                        "id": 42,
+                        "value": "10"
+                      },
+                      {
+                        "id": 50,
+                        "value": "1"
+                      },
+                      {
+                        "id": 51,
+                        "value": "50"
+                      },
+                      {
+                        "id": 107,
+                        "value": "3",
+                        "layer": 34
+                      },
+                      {
+                        "id": 107,
+                        "value": "3",
+                        "layer": 35
+                      },
+                      {
+                        "id": 145,
+                        "value": "20"
+                      },
+                      {
+                        "id": 201,
+                        "value": "5",
+                        "layer": 7751
+                      }
+                    ]
+                  },
+                  {
+                    "flags": 2147483648,
+                    "stats": [
+                      {
+                        "id": 31,
+                        "value": "53"
+                      },
+                      {
+                        "id": 72,
+                        "value": "13"
+                      },
+                      {
+                        "id": 73,
+                        "value": "24"
+                      }
+                    ]
+                  }
+                ],
+                "title": "War Belt",
+                "gid": 18,
+                "location": 7,
+                "x": 2,
+                "y": 7,
+                "w": 2,
+                "h": 1,
+                "itemLevel": 71
+              },
+              {
+                "unitType": 4,
+                "classId": 639,
+                "code": "r30",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Ber Rune",
+                "gid": 19,
+                "location": 7,
+                "x": 3,
+                "y": 1,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 480,
+                "code": "pa8",
+                "quality": 2,
+                "itemFlags": 8388624,
+                "format": 101,
+                "autoAffix": 1442,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 39,
+                        "value": "34"
+                      },
+                      {
+                        "id": 41,
+                        "value": "34"
+                      },
+                      {
+                        "id": 43,
+                        "value": "34"
+                      },
+                      {
+                        "id": 45,
+                        "value": "34"
+                      }
+                    ]
+                  },
+                  {
+                    "flags": 2147483648,
+                    "stats": [
+                      {
+                        "id": 20,
+                        "value": "20"
+                      },
+                      {
+                        "id": 31,
+                        "value": "144"
+                      },
+                      {
+                        "id": 72,
+                        "value": "33"
+                      },
+                      {
+                        "id": 73,
+                        "value": "40"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Protector Shield",
+                "gid": 20,
+                "location": 7,
+                "x": 3,
+                "y": 2,
+                "w": 2,
+                "h": 4,
+                "itemLevel": 71
+              },
+              {
+                "unitType": 4,
+                "classId": 561,
+                "code": "gpv",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Perfect Amethyst",
+                "gid": 21,
+                "location": 7,
+                "y": 5,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 643,
+                "code": "jew",
+                "quality": 4,
+                "itemFlags": 8388624,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  233,
+                  0,
+                  0
+                ],
+                "gfxIndex": 2,
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 21,
+                        "value": "10"
+                      },
+                      {
+                        "id": 23,
+                        "value": "10"
+                      },
+                      {
+                        "id": 159,
+                        "value": "10"
+                      }
+                    ]
+                  }
+                ],
+                "title": " Jewel of Bliss",
+                "gid": 23,
+                "location": 7,
+                "x": 2,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 88
+              },
+              {
+                "unitType": 4,
+                "classId": 581,
+                "code": "gpr",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Perfect Ruby",
+                "gid": 24,
+                "location": 7,
+                "x": 3,
+                "y": 6,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 29,
+                "code": "crs",
+                "quality": 2,
+                "itemFlags": 8390672,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 2147483648,
+                    "stats": [
+                      {
+                        "id": 21,
+                        "value": "5"
+                      },
+                      {
+                        "id": 22,
+                        "value": "15"
+                      },
+                      {
+                        "id": 72,
+                        "value": "20"
+                      },
+                      {
+                        "id": 73,
+                        "value": "20"
+                      },
+                      {
+                        "id": 194,
+                        "value": "4"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Crystal Sword",
+                "gid": 26,
+                "location": 7,
+                "x": 1,
+                "y": 2,
+                "w": 2,
+                "h": 3,
+                "itemLevel": 27
+              },
+              {
+                "unitType": 4,
+                "classId": 561,
+                "code": "gpv",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Perfect Amethyst",
+                "gid": 27,
+                "location": 7,
+                "x": 2,
+                "y": 1,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 554,
+                "code": "qhr",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 356,
+                        "value": "2"
+                      }
+                    ]
+                  }
+                ],
+                "title": "ÿc4Khalim's Heart",
+                "gid": 30,
+                "location": 7,
+                "y": 4,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 522,
+                "code": "rin",
+                "quality": 4,
+                "itemFlags": 8388624,
+                "format": 101,
+                "magicPrefix": [
+                  1013,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "gfxIndex": 3,
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 89,
+                        "value": "1"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Glimmering Ring ",
+                "gid": 31,
+                "location": 7,
+                "x": 1,
+                "y": 5,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 88
+              },
+              {
+                "unitType": 4,
+                "classId": 553,
+                "code": "qey",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 356,
+                        "value": "2"
+                      }
+                    ]
+                  }
+                ],
+                "title": "ÿc4Khalim's Eye",
+                "gid": 33,
+                "location": 7,
+                "x": 3,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 643,
+                "code": "jew",
+                "quality": 4,
+                "itemFlags": 8388624,
+                "format": 101,
+                "magicPrefix": [
+                  950,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  165,
+                  0,
+                  0
+                ],
+                "gfxIndex": 1,
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 28,
+                        "value": "11"
+                      },
+                      {
+                        "id": 78,
+                        "value": "5"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Brown Jewel of Malice",
+                "gid": 34,
+                "location": 7,
+                "x": 4,
+                "y": 1,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 85
+              },
+              {
+                "unitType": 4,
+                "classId": 616,
+                "code": "r07",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Tal Rune",
+                "gid": 35,
+                "location": 7,
+                "x": 4,
+                "y": 6,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 616,
+                "code": "r07",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Tal Rune",
+                "gid": 36,
+                "location": 7,
+                "x": 4,
+                "y": 7,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 555,
+                "code": "qbr",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "statsLists": [
+                  {
+                    "flags": 64,
+                    "stats": [
+                      {
+                        "id": 356,
+                        "value": "2"
+                      }
+                    ]
+                  }
+                ],
+                "title": "ÿc4Khalim's Brain",
+                "gid": 59,
+                "location": 7,
+                "x": 4,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              },
+              {
+                "unitType": 4,
+                "classId": 618,
+                "code": "r09",
+                "quality": 2,
+                "itemFlags": 10485776,
+                "format": 101,
+                "magicPrefix": [
+                  0,
+                  0,
+                  0
+                ],
+                "magicSuffix": [
+                  0,
+                  0,
+                  0
+                ],
+                "title": "Ort Rune",
+                "gid": 161,
+                "location": 7,
+                "x": 5,
+                "w": 1,
+                "h": 1,
+                "itemLevel": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "merc": {
+    "unitType": 1,
+    "classId": 338,
+    "flagsEx": 128,
+    "name": "Leharas",
+    "skills": [
+      {
+        "skill": 10,
+        "hard": 22,
+        "level": 25
+      },
+      {
+        "skill": 104,
+        "hard": 16,
+        "level": 16
+      }
+    ],
+    "stats": [
+      {
+        "value": "183"
+      },
+      {
+        "id": 1
+      },
+      {
+        "id": 2,
+        "value": "147"
+      },
+      {
+        "id": 3
+      },
+      {
+        "id": 4
+      },
+      {
+        "id": 5
+      },
+      {
+        "id": 7,
+        "value": "1687"
+      },
+      {
+        "id": 9
+      },
+      {
+        "id": 11
+      },
+      {
+        "id": 12,
+        "value": "83"
+      },
+      {
+        "id": 13,
+        "value": "69451066"
+      },
+      {
+        "id": 14
+      },
+      {
+        "id": 15
+      },
+      {
+        "id": 29
+      },
+      {
+        "id": 30,
+        "value": "71971200"
+      },
+      {
+        "id": 39,
+        "value": "147"
+      },
+      {
+        "id": 40
+      },
+      {
+        "id": 41,
+        "value": "147"
+      },
+      {
+        "id": 42
+      },
+      {
+        "id": 43,
+        "value": "147"
+      },
+      {
+        "id": 44
+      },
+      {
+        "id": 45,
+        "value": "147"
+      },
+      {
+        "id": 46
+      },
+      {
+        "id": 80
+      },
+      {
+        "id": 96
+      },
+      {
+        "id": 99
+      },
+      {
+        "id": 105
+      }
+    ],
+    "containers": {}
+  },
+  "backend": "LOD/1.14d"
+}

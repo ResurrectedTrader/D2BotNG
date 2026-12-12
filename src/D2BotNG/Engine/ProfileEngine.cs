@@ -141,7 +141,22 @@ public class ProfileEngine
 
         instance.GameWindowHandle = handle;
         _handleToProfile[handle] = instance.ProfileName;
+        if (instance.Outbox?.Window != handle)
+            instance.ReplaceOutbox(CreateOutbox(instance, handle));
     }
+
+    private GameOutbox CreateOutbox(ProfileInstance instance, nint window) =>
+        new(instance.ProfileName, window,
+            (hwnd, type, data) => Windows.Extensions.SendCopyData(hwnd, type, data, GameOutbox.SendTimeoutMs),
+            type =>
+            {
+                // Not a fault while the game is being killed: a bot on its way out routinely asks
+                // for replies it will never read.
+                if (instance.TearingDown) return;
+                _logger.LogWarning("Profile {Name} did not accept {MessageType} — its game may be gone or unresponsive",
+                    instance.ProfileName, type);
+            },
+            () => instance.Process is { } process ? process.TopLevelWindows : []);
 
     /// <summary>
     /// Re-points a profile's routing entry at the window its game actually owns, if the one we
@@ -204,6 +219,7 @@ public class ProfileEngine
     /// </summary>
     private void UnregisterHandles(ProfileInstance instance)
     {
+        instance.ReplaceOutbox(null);
         if (instance.GameWindowHandle != 0)
         {
             _handleToProfile.TryRemove(instance.GameWindowHandle, out _);
@@ -223,9 +239,9 @@ public class ProfileEngine
     {
         foreach (var instance in _instances.Values)
         {
-            if (instance is { State: RunState.Running, Process: not null })
+            if (instance.State == RunState.Running)
             {
-                instance.Process.SendMessage(messageType, message);
+                instance.Outbox?.Enqueue(messageType, message);
             }
         }
     }
@@ -414,23 +430,34 @@ public class ProfileEngine
         await NotifyProfileStateChangedAsync(profileName);
     }
 
+    /// <summary>
+    /// Queues a message for a profile's game. Returns false only when it has no registered game
+    /// window to send to; a message the game then fails to take is reported by its outbox.
+    /// </summary>
     public bool SendMessage(string profileName, MessageType messageType, string message)
     {
         if (!_instances.TryGetValue(profileName, out var instance)) return false;
         // Always reported: this overload only ever carries a user or operator action.
-        return SendAndReport(instance, messageType, message, suppressWhileTearingDown: false);
+        return Report(instance, messageType, instance.Outbox?.Enqueue(messageType, message) == true,
+            suppressWhileTearingDown: false);
     }
 
+    /// <summary>
+    /// Replies to the bot that sent a message. Queued on the outbox of the window it was routed by,
+    /// which is the window D2BS sends from and hooks for WM_COPYDATA, so the reply never waits on
+    /// the game here: see <see cref="GameOutbox"/>.
+    /// </summary>
     public bool SendMessage(nint handle, MessageType messageType, string message)
     {
         var instance = GetInstanceByHandle(handle);
         // Suppressed during teardown: this overload carries replies to a bot, and a bot on its way
         // out routinely asks for one it will never read.
-        return instance != null && SendAndReport(instance, messageType, message, suppressWhileTearingDown: true);
+        return instance != null && Report(instance, messageType,
+            instance.Outbox?.Enqueue(messageType, message) == true,
+            suppressWhileTearingDown: true);
     }
-
     /// <summary>
-    /// Sends to a profile's game and reports a total delivery failure, naming the profile.
+    /// Reports a message a profile's game could not be sent, naming the profile.
     /// </summary>
     /// <remarks>
     /// These two overloads carry the messages a *user or script action* turns into — Trigger Mule,
@@ -439,19 +466,20 @@ public class ProfileEngine
     /// that never arrived left no evidence anywhere. The per-window failures underneath are Debug
     /// on purpose (see Extensions.SendMessage); this is the aggregate, and it is a real fault.
     /// </remarks>
-    /// <param name="instance">The profile whose game should receive the message.</param>
+    /// <param name="instance">The profile whose game should have received the message.</param>
     /// <param name="messageType">WM_COPYDATA dwData value.</param>
-    /// <param name="message">Payload.</param>
+    /// <param name="delivered">Whether the message was queued.</param>
     /// <param name="suppressWhileTearingDown">
     /// Set only for bot replies. A dying bot's parting "retrieve"/"getProfile" is answered into a
     /// window that is already going away, and warning per message would put back the Stop All
     /// console wall this change removes. Never set for a user action: Trigger Mule and /mule both
     /// report success regardless of the result, so this warning is their only evidence.
     /// </param>
-    private bool SendAndReport(
-        ProfileInstance instance, MessageType messageType, string message, bool suppressWhileTearingDown)
+    /// <returns><paramref name="delivered"/>.</returns>
+    private bool Report(
+        ProfileInstance instance, MessageType messageType, bool delivered, bool suppressWhileTearingDown)
     {
-        if (instance.Process?.SendMessage(messageType, message) == true) return true;
+        if (delivered) return true;
 
         if (!(suppressWhileTearingDown && instance.TearingDown))
         {
@@ -1056,6 +1084,17 @@ public class ProfileEngine
         }
     }
 
+    /// <summary>
+    /// Pushes this manager's window handle to every top-level window of the game, on the profile's
+    /// outbox thread. Sent from here it was a thread-pool thread blocked for as long as the game
+    /// took to pump each window — and an adoption starts every monitor at once.
+    /// </summary>
+    private void PushHandle(ProfileInstance instance, Process process)
+    {
+        if (instance.Outbox?.EnqueueToAllWindows((MessageType)_messageWindow.Handle, "Handle") == true) return;
+        process.SendMessage((MessageType)_messageWindow.Handle, "Handle");
+    }
+
     private async Task MonitorProcessAsync(ProfileInstance instance, CancellationToken cancellationToken)
     {
         var process = instance.Process;
@@ -1070,7 +1109,7 @@ public class ProfileEngine
         var unresponsiveTimeout = monitoredFramework?.UnresponsiveTimeoutOrDefault() ?? 30;
         var heartbeatEnabled = heartbeatTimeout > 0;
 
-        process.SendMessage((MessageType)_messageWindow.Handle, "Handle");
+        PushHandle(instance, process);
 
         var lastHeartbeatCheck = DateTime.UtcNow;
         var lastHungCheck = DateTime.UtcNow;
@@ -1115,7 +1154,7 @@ public class ProfileEngine
                 // "the DLL never hooked" — the case worth telling a user about — from a game that
                 // is simply still loading. The heartbeat watchdog is what notices a bot that
                 // never reports in.
-                process.SendMessage((MessageType)_messageWindow.Handle, "Handle");
+                PushHandle(instance, process);
                 handleResends++;
             }
 
@@ -1176,13 +1215,13 @@ public class ProfileEngine
                     // We were listening on the wrong window, so the silence says nothing about
                     // the bot. Give it another interval on the repaired route before counting a
                     // miss, and re-push our handle in case the game is still aimed elsewhere.
-                    process.SendMessage((MessageType)_messageWindow.Handle, "Handle");
+                    PushHandle(instance, process);
                     elapsed = 0;
                 }
 
                 if (heartbeatEnabled && elapsed > heartbeatTimeout)
                 {
-                    process.SendMessage((MessageType)_messageWindow.Handle, "Handle");
+                    PushHandle(instance, process);
                     instance.MissedHeartbeats++;
                     _logger.LogWarning("Profile {Name} missed heartbeat ({Count}/{Max})",
                         instance.ProfileName, instance.MissedHeartbeats, maxMissedHeartbeats);
@@ -1472,6 +1511,10 @@ public class ProfileEngine
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
         await StopAllAsync(cancellationToken);
+        // Stopping profiles closes their outboxes; this catches any still open (a handoff skips
+        // the stop, and an instance whose teardown failed may still hold one).
+        foreach (var instance in _instances.Values)
+            instance.ReplaceOutbox(null);
     }
 
     #region Handoff
@@ -1529,6 +1572,26 @@ public class ProfileEngine
     /// </summary>
     public async Task RehydrateAsync(IEnumerable<HandoffProfile> profiles)
     {
+        // One snapshot of the process list rather than GetProcessById per game, which opens each
+        // process to check it is running and, when it cannot (the predecessor's DACL), falls back
+        // to enumerating every process on the machine — per game.
+        var running = Process.GetProcesses().ToDictionary(p => p.Id);
+        try
+        {
+            await RehydrateAsync(profiles, running);
+        }
+        finally
+        {
+            foreach (var unused in running.Values) unused.Dispose();
+        }
+
+        await BroadcastKeyListsSnapshotAsync();
+        await BroadcastProxiesSnapshotAsync();
+        await BroadcastFrameworksSnapshotAsync();
+    }
+
+    private async Task RehydrateAsync(IEnumerable<HandoffProfile> profiles, Dictionary<int, Process> running)
+    {
         foreach (var snapshot in profiles)
         {
             if (!_instances.TryGetValue(snapshot.ProfileName, out var instance))
@@ -1537,14 +1600,9 @@ public class ProfileEngine
                 continue;
             }
 
-            Process process;
-            try
+            if (!running.Remove(snapshot.Pid, out var process))
             {
-                process = Process.GetProcessById(snapshot.Pid);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Cannot find PID {Pid} for profile {Name}, process may have exited", snapshot.Pid, snapshot.ProfileName);
+                _logger.LogWarning("Cannot find PID {Pid} for profile {Name}, process may have exited", snapshot.Pid, snapshot.ProfileName);
                 continue;
             }
 
@@ -1600,10 +1658,12 @@ public class ProfileEngine
             RegisterHandle(instance, instance.GameWindowHandle);
 
             // Proactively push the new manager HWND to the running D2BS script so it
-            // redirects future WM_COPYDATA messages to this process's MessageWindow.
-            if (!process.SendMessage((MessageType)_messageWindow.Handle, "Handle"))
+            // redirects future WM_COPYDATA messages to this process's MessageWindow. Queued on the
+            // outbox rather than sent here: a synchronous send to every window of every game held
+            // this loop — and every hosted service starting after it — for the whole fleet.
+            if (instance.Outbox?.EnqueueToAllWindows((MessageType)_messageWindow.Handle, "Handle") != true)
             {
-                _logger.LogWarning("Failed to push new manager handle to adopted profile {Name} (PID {Pid}) — no window accepted WM_COPYDATA",
+                _logger.LogWarning("Failed to push new manager handle to adopted profile {Name} (PID {Pid}) — no game window registered",
                     snapshot.ProfileName, snapshot.Pid);
             }
 
@@ -1614,10 +1674,6 @@ public class ProfileEngine
 
             await NotifyProfileStateChangedAsync(snapshot.ProfileName);
         }
-
-        await BroadcastKeyListsSnapshotAsync();
-        await BroadcastProxiesSnapshotAsync();
-        await BroadcastFrameworksSnapshotAsync();
     }
 
     private Task ResumeMonitoringBackgroundAsync(ProfileInstance instance)
@@ -1651,6 +1707,8 @@ public class ProfileEngine
         foreach (var instance in _instances.Values)
         {
             instance.CancelRun();
+            // The successor talks to the games from here on.
+            instance.ReplaceOutbox(null);
         }
         _handleToProfile.Clear();
     }
