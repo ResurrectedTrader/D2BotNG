@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading.Channels;
 using D2BotNG.Capture;
 using D2BotNG.Core.Protos;
 using D2BotNG.Data;
@@ -41,6 +42,17 @@ public class D2BSMessageHandler : BackgroundService
     /// </summary>
     private readonly ConcurrentDictionary<nint, byte> _unroutedHandles = new();
 
+    /// <summary>
+    /// Character snapshots, stored on a loop of their own. Storing one is by far the most expensive
+    /// thing a bot sends — a v2 keyframe is ~65ms of SQLite work, an inventory resend ~17ms — and on
+    /// the shared loop a fleet entering games together queued every status, reply and counter
+    /// behind them: measured with tests/D2BotNG.LoadTest, 150 d2bsng games put statuses ~10s
+    /// behind on every mass start, and at 500 the loop never caught up. Order per profile is kept,
+    /// since this is still a single consumer.
+    /// </summary>
+    private readonly Channel<(Profile Profile, string Json)> _characterStates =
+        Channel.CreateUnbounded<(Profile, string)>(new UnboundedChannelOptions { SingleReader = true });
+
     public D2BSMessageHandler(
         ILogger<D2BSMessageHandler> logger,
         MessageWindow messageWindow,
@@ -57,8 +69,10 @@ public class D2BSMessageHandler : BackgroundService
         SettingsRepository settingsRepository,
         CharacterStateService characterStateService,
         CaptureEngine captureEngine,
-        CaptureStore captureStore)
+        CaptureStore captureStore,
+        IHostApplicationLifetime lifetime)
     {
+        _lifetime = lifetime;
         _logger = logger;
         _messageWindow = messageWindow;
         _profileEngine = profileEngine;
@@ -77,10 +91,52 @@ public class D2BSMessageHandler : BackgroundService
         _captureStore = captureStore;
     }
 
+    private readonly IHostApplicationLifetime _lifetime;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("D2BS message handler started");
 
+        var characterStates = Task.Run(() => IngestCharacterStatesAsync(stoppingToken), CancellationToken.None);
+        try
+        {
+            await HandleMessagesAsync(stoppingToken);
+        }
+        finally
+        {
+            _characterStates.Writer.TryComplete();
+            await characterStates;
+        }
+
+        _logger.LogInformation("D2BS message handler stopped");
+    }
+
+    private async Task IngestCharacterStatesAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            // This handler starts ahead of the engine, so a game adopted on takeover is answered as
+            // soon as it learns our handle — before the character stores have opened. Snapshots
+            // wait in the channel until every hosted service, those stores included, has started.
+            if (!_lifetime.ApplicationStarted.IsCancellationRequested)
+            {
+                var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                await using (_lifetime.ApplicationStarted.Register(() => started.TrySetResult()))
+                await using (stoppingToken.Register(() => started.TrySetCanceled(stoppingToken)))
+                    await started.Task;
+            }
+
+            await foreach (var (profile, json) in _characterStates.Reader.ReadAllAsync(stoppingToken))
+                HandleCharacterState(profile, json);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // Shutting down; what is still queued is dropped, as on the main loop.
+        }
+    }
+
+    private async Task HandleMessagesAsync(CancellationToken stoppingToken)
+    {
         await foreach (var raw in _messageWindow.Messages.ReadAllAsync(stoppingToken))
         {
             // Decoding and JSON parsing happen here rather than in the WndProc: the sending game
@@ -108,8 +164,6 @@ public class D2BSMessageHandler : BackgroundService
                 _logger.LogError(ex, "Error handling D2BS message: {Message}", msg.Message);
             }
         }
-
-        _logger.LogInformation("D2BS message handler stopped");
     }
 
     private async Task HandleMessageAsync(D2BSMessage msg)
@@ -191,7 +245,7 @@ public class D2BSMessageHandler : BackgroundService
 
             case "characterState":
                 if (args.Length > 0 && !string.IsNullOrEmpty(args[0]))
-                    HandleCharacterState(profile, args[0]);
+                    _characterStates.Writer.TryWrite((profile, args[0]));
                 break;
 
             case "postToIRC":

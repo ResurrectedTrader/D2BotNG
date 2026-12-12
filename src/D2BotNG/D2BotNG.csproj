@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
+    <!-- Workstation GC. The Web SDK defaults to Server GC, whose every collection needs a GC
+         thread per core scheduled together; on a machine busy with games that came to ~1s of
+         pause per second (tests/D2BotNG.LoadTest, 150 games with character state). -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>

@@ -43,6 +43,17 @@ public class ProfileInstance : IDisposable
     /// </summary>
     public nint GameWindowHandle { get; set; }
 
+    private GameOutbox? _outbox;
+
+    /// <summary>
+    /// Where messages to this profile's game are queued; one per registered game window, so it
+    /// lives exactly as long as the routing entry. Null while no game window is registered.
+    /// </summary>
+    public GameOutbox? Outbox => Volatile.Read(ref _outbox);
+
+    /// <summary>Installs the outbox for a newly registered window, closing any previous one.</summary>
+    public void ReplaceOutbox(GameOutbox? outbox) => Interlocked.Exchange(ref _outbox, outbox)?.Dispose();
+
     private int _tearDownDepth;
 
     /// <summary>
@@ -174,7 +185,9 @@ public class ProfileInstance : IDisposable
 
     public ProfileState GetState()
     {
-        nint hwnd = Process?.GameWindow ?? 0;
+        // The registered window when there is one: Process.GameWindow is an EnumWindows sweep of
+        // every top-level window in the session, and this runs for every status a bot sends.
+        var hwnd = GameWindowHandle != 0 ? GameWindowHandle : Process?.GameWindow ?? 0;
         return new ProfileState
         {
             ProfileName = ProfileName,
@@ -218,6 +231,7 @@ public class ProfileInstance : IDisposable
 
     public void Dispose()
     {
+        ReplaceOutbox(null);
         _runCts?.Dispose();
         Process?.Dispose();
         _stateLock.Dispose();

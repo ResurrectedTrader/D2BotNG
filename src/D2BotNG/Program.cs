@@ -452,17 +452,19 @@ internal static class Program
         services.AddSingleton<CaptureEngine>();
 
         // Add hosted services
+        // The message handler first: hosted services start in registration order, and the engine
+        // adopts running games on takeover, each of which starts talking the moment it learns our
+        // handle. Registered after the engine, nothing read those messages until the whole fleet
+        // had been adopted. Character snapshots, which need their stores open, wait for
+        // ApplicationStarted (see D2BSMessageHandler.IngestCharacterStatesAsync).
+        services.AddHostedService<D2BSMessageHandler>();
         services.AddHostedService<EngineHostedService>();
         services.AddHostedService<ErrorDialogWatcher>();
         services.AddHostedService<UpdateCheckBackgroundService>();
         services.AddHostedService<GameDirectoryCleanupService>();
         services.AddHostedService<AnalyticsService>();
-        // Both consumers of the message channel start before the handler that drains it: hosted
-        // services start in registration order, and a snapshot pulled off the channel before its
-        // store is open is dropped. Harmless for an ordinary update, not for a keyframe.
         services.AddHostedService(sp => sp.GetRequiredService<CharacterStateService>());
         services.AddHostedService(sp => sp.GetRequiredService<CaptureEngine>());
-        services.AddHostedService<D2BSMessageHandler>();
         services.AddHostedService(sp => sp.GetRequiredService<DiscordService>());
         services.AddHostedService(sp => sp.GetRequiredService<GameActionScheduler>());
 
