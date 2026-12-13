@@ -145,9 +145,9 @@ public class ProfileEngine
             instance.ReplaceOutbox(CreateOutbox(instance, handle));
     }
 
+    // Sends to every top-level window, 250ms each, exactly as before outboxes (see GameOutbox).
     private GameOutbox CreateOutbox(ProfileInstance instance, nint window) =>
         new(instance.ProfileName, window,
-            // Every top-level window, 250ms each, exactly as before outboxes (see GameOutbox).
             (type, data) => instance.Process?.SendMessage(type, data) == true,
             type =>
             {
