@@ -14,12 +14,12 @@ public class GameOutboxTests
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
 
     [Fact]
-    public void DeliversInOrderToItsWindow()
+    public void DeliversInOrder()
     {
-        var sent = new BlockingCollection<(nint Window, MessageType Type, string Data)>();
-        using var outbox = new GameOutbox("test", 42, (w, t, d) =>
+        var sent = new BlockingCollection<(MessageType Type, string Data)>();
+        using var outbox = new GameOutbox("test", 42, (t, d) =>
         {
-            sent.Add((w, t, d));
+            sent.Add((t, d));
             return true;
         }, _ => { });
 
@@ -28,7 +28,7 @@ public class GameOutboxTests
         for (var i = 0; i < 100; i++)
         {
             Assert.True(sent.TryTake(out var message, Wait));
-            Assert.Equal((42, MessageType.DataRetrieve, i.ToString()), message);
+            Assert.Equal((MessageType.DataRetrieve, i.ToString()), message);
         }
     }
 
@@ -36,7 +36,7 @@ public class GameOutboxTests
     public void ReportsWhatTheGameDidNotAccept()
     {
         var undelivered = new BlockingCollection<MessageType>();
-        using var outbox = new GameOutbox("test", 1, (_, t, _) => t != MessageType.GameInfo, undelivered.Add);
+        using var outbox = new GameOutbox("test", 1, (t, _) => t != MessageType.GameInfo, undelivered.Add);
 
         outbox.Enqueue(MessageType.Profile, "a");
         outbox.Enqueue(MessageType.GameInfo, "b");
@@ -49,7 +49,7 @@ public class GameOutboxTests
     [Fact]
     public void ThreadEndsOnceClosedAndRefusesMore()
     {
-        var outbox = new GameOutbox("test", 1, (_, _, _) => true, _ => { });
+        var outbox = new GameOutbox("test", 1, (_, _) => true, _ => { });
         outbox.Dispose();
 
         Assert.True(outbox.Join(Wait));
@@ -63,7 +63,7 @@ public class GameOutboxTests
         using var release = new ManualResetEventSlim();
         var sends = 0;
         var undelivered = 0;
-        var outbox = new GameOutbox("test", 1, (_, _, _) =>
+        var outbox = new GameOutbox("test", 1, (_, _) =>
         {
             Interlocked.Increment(ref sends);
             inSend.Set();
@@ -89,7 +89,7 @@ public class GameOutboxTests
     {
         var delivered = new BlockingCollection<string>();
         var undelivered = new BlockingCollection<MessageType>();
-        using var outbox = new GameOutbox("test", 1, (_, _, d) =>
+        using var outbox = new GameOutbox("test", 1, (_, d) =>
         {
             if (d == "boom") throw new InvalidOperationException();
             delivered.Add(d);
