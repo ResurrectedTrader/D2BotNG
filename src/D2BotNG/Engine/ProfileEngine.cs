@@ -147,7 +147,8 @@ public class ProfileEngine
 
     private GameOutbox CreateOutbox(ProfileInstance instance, nint window) =>
         new(instance.ProfileName, window,
-            (hwnd, type, data) => Windows.Extensions.SendCopyData(hwnd, type, data, GameOutbox.SendTimeoutMs),
+            // Every top-level window, 250ms each, exactly as before outboxes (see GameOutbox).
+            (type, data) => instance.Process?.SendMessage(type, data) == true,
             type =>
             {
                 // Not a fault while the game is being killed: a bot on its way out routinely asks
@@ -155,8 +156,7 @@ public class ProfileEngine
                 if (instance.TearingDown) return;
                 _logger.LogWarning("Profile {Name} did not accept {MessageType} — its game may be gone or unresponsive",
                     instance.ProfileName, type);
-            },
-            () => instance.Process is { } process ? process.TopLevelWindows : []);
+            });
 
     /// <summary>
     /// Re-points a profile's routing entry at the window its game actually owns, if the one we
@@ -443,9 +443,8 @@ public class ProfileEngine
     }
 
     /// <summary>
-    /// Replies to the bot that sent a message. Queued on the outbox of the window it was routed by,
-    /// which is the window D2BS sends from and hooks for WM_COPYDATA, so the reply never waits on
-    /// the game here: see <see cref="GameOutbox"/>.
+    /// Replies to the bot that sent a message, queued on its profile's outbox so the reply never
+    /// waits on the game here: see <see cref="GameOutbox"/>.
     /// </summary>
     public bool SendMessage(nint handle, MessageType messageType, string message)
     {
@@ -1091,7 +1090,7 @@ public class ProfileEngine
     /// </summary>
     private void PushHandle(ProfileInstance instance, Process process)
     {
-        if (instance.Outbox?.EnqueueToAllWindows((MessageType)_messageWindow.Handle, "Handle") == true) return;
+        if (instance.Outbox?.Enqueue((MessageType)_messageWindow.Handle, "Handle") == true) return;
         process.SendMessage((MessageType)_messageWindow.Handle, "Handle");
     }
 
@@ -1661,7 +1660,7 @@ public class ProfileEngine
             // redirects future WM_COPYDATA messages to this process's MessageWindow. Queued on the
             // outbox rather than sent here: a synchronous send to every window of every game held
             // this loop — and every hosted service starting after it — for the whole fleet.
-            if (instance.Outbox?.EnqueueToAllWindows((MessageType)_messageWindow.Handle, "Handle") != true)
+            if (instance.Outbox?.Enqueue((MessageType)_messageWindow.Handle, "Handle") != true)
             {
                 _logger.LogWarning("Failed to push new manager handle to adopted profile {Name} (PID {Pid}) — no game window registered",
                     snapshot.ProfileName, snapshot.Pid);

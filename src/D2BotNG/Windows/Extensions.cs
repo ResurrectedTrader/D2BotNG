@@ -126,11 +126,7 @@ public static class Extensions
         return anySucceeded;
     }
 
-    /// <summary>
-    /// Sends a WM_COPYDATA message to one window, waiting at most <paramref name="timeoutMs"/> for
-    /// it to be pumped (failing at once if the OS already considers the window hung).
-    /// </summary>
-    public static bool SendCopyData(nint hwnd, MessageType messageType, string data, uint timeoutMs = 250)
+    private static bool SendCopyData(nint hwnd, MessageType messageType, string data)
     {
         // D2BS reads a null terminated string, add null byte at the end.
         var bytes = Encoding.ASCII.GetBytes(data + '\0');
@@ -158,7 +154,7 @@ public static class Extensions
                     0,
                     pCopyData,
                     SMTO_ABORTIFHUNG,
-                    timeoutMs,
+                    250,
                     out _);
 
                 if (result == 0)
