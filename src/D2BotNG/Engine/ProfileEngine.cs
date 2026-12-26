@@ -504,7 +504,7 @@ public class ProfileEngine
         instance.KeyName = null;
 
         // Get next available key
-        var key = await AcquireKeyAsync(profile.KeyList);
+        var key = await AcquireKeyAsync(profile.KeyList, profileName);
         if (key == null)
             return false;
 
@@ -557,7 +557,7 @@ public class ProfileEngine
         instance.KeyName = null;
 
         // Get next available key
-        var usedKeys = await GetUsedKeyNamesAsync(profile.KeyList);
+        var usedKeys = await GetUsedKeyNamesAsync(profile.KeyList, profileName);
         var key = await _keyListRepository.GetNextAvailableKeyAsync(profile.KeyList, usedKeys);
         if (key == null)
         {
@@ -570,13 +570,14 @@ public class ProfileEngine
         return true;
     }
 
-    private async Task<CDKey?> AcquireKeyAsync(string keyListName)
+    private async Task<CDKey?> AcquireKeyAsync(string keyListName, string profileName)
     {
-        var usedKeys = await GetUsedKeyNamesAsync(keyListName);
+        var usedKeys = await GetUsedKeyNamesAsync(keyListName, profileName);
         return await _keyListRepository.GetNextAvailableKeyAsync(keyListName, usedKeys);
     }
 
-    private async Task<HashSet<string>> GetUsedKeyNamesAsync(string keyListName)
+    /// <summary>The keys of a list that <paramref name="profileName"/> may not be given.</summary>
+    private async Task<HashSet<string>> GetUsedKeyNamesAsync(string keyListName, string profileName)
     {
         var profiles = await _profileRepository.GetAllAsync();
         var used = new HashSet<string>();
@@ -585,6 +586,11 @@ public class ProfileEngine
             var inst = GetInstance(p.Name);
             if (inst?.KeyName != null)
                 used.Add(inst.KeyName);
+            // A key rotated away from while the game runs is still in use by that game. Its own
+            // profile may take it back: the next launch comes after that game has gone, and with
+            // no spare key in the list the rotation would otherwise leave the profile without one.
+            if (p.Name != profileName && inst?.KeyInUseByGame() is { } launchedWith)
+                used.Add(launchedWith);
         }
         return used;
     }
@@ -855,7 +861,7 @@ public class ProfileEngine
                     acquiredKey = keyList?.Keys.FirstOrDefault(k => k.Name == instance.KeyName && !k.Held);
                 }
 
-                acquiredKey ??= await AcquireKeyAsync(profile.KeyList);
+                acquiredKey ??= await AcquireKeyAsync(profile.KeyList, profileName);
                 if (acquiredKey == null)
                 {
                     await instance.SetErrorAsync("No available keys");
@@ -940,6 +946,7 @@ public class ProfileEngine
 
             launched = gameProcess;
             instance.SetGameProcess(gameProcess);
+            instance.LaunchedKeyName = acquiredKey?.Name;
 
             // Register handle for message routing
             RegisterHandle(instance, gameProcess.GameWindow);
@@ -1552,6 +1559,7 @@ public class ProfileEngine
                 State = instance.State,
                 Status = instance.Status,
                 KeyName = instance.KeyName,
+                LaunchedKeyName = instance.LaunchedKeyName,
                 ProxyName = instance.ProxyName,
                 LaunchFailureCount = instance.LaunchFailureCount,
                 StartedAt = instance.StartedAt,
@@ -1639,6 +1647,7 @@ public class ProfileEngine
                 snapshot.State,
                 snapshot.Status,
                 snapshot.KeyName,
+                snapshot.LaunchedKeyName ?? snapshot.KeyName,
                 snapshot.ProxyName,
                 snapshot.LaunchFailureCount,
                 missedHeartbeats: 0,

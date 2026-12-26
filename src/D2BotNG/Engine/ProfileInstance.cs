@@ -91,6 +91,32 @@ public class ProfileInstance : IDisposable
     // Key tracking
     public string? KeyName { get; set; }
 
+    /// <summary>
+    /// The key the current game was launched with. Differs from <see cref="KeyName"/> once the
+    /// key is rotated while the game runs: KeyName is then the key the next launch will use,
+    /// while the running game is still logged in on this one.
+    /// </summary>
+    public string? LaunchedKeyName { get; set; }
+
+    /// <summary>
+    /// The key a live game of this profile is still using, which no other profile may be given,
+    /// or null once that game has exited. See <see cref="LaunchedKeyName"/>.
+    /// </summary>
+    public string? KeyInUseByGame()
+    {
+        var process = Process;
+        if (process == null || LaunchedKeyName == null) return null;
+        try
+        {
+            return process.HasExited ? null : LaunchedKeyName;
+        }
+        catch (Exception)
+        {
+            // Disposed by a newer launch, or never attached: either way not a live game of ours.
+            return null;
+        }
+    }
+
     // Proxy currently in use - the address the running game launched with; null = direct
     public string? ProxyName { get; set; }
 
@@ -149,6 +175,7 @@ public class ProfileInstance : IDisposable
         RunState state,
         string status,
         string? keyName,
+        string? launchedKeyName,
         string? proxyName,
         int launchFailureCount,
         int missedHeartbeats,
@@ -161,6 +188,7 @@ public class ProfileInstance : IDisposable
         State = state;
         Status = status;
         KeyName = keyName;
+        LaunchedKeyName = launchedKeyName;
         ProxyName = proxyName;
         LaunchFailureCount = launchFailureCount;
         GameWindowHandle = gameWindowHandle;

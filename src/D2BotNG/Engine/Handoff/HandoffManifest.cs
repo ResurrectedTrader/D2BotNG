@@ -41,6 +41,10 @@ public class HandoffProfile
 
     [JsonPropertyName("keyName")] public string? KeyName { get; set; }
 
+    // The key the game was launched with, when it was rotated while running. Absent from an older
+    // predecessor's manifest, in which case the successor takes keyName as the launched key.
+    [JsonPropertyName("launchedKeyName")] public string? LaunchedKeyName { get; set; }
+
     [JsonPropertyName("proxyName")] public string? ProxyName { get; set; }
 
     // Renamed from "crashCount" when the retry budget was scoped to launch failures. A manifest
