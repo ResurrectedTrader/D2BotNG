@@ -1848,6 +1848,31 @@ public class CaptureStoreTests : IDisposable
         Assert.Equal(0L, ScalarRaw(DatabasePath, "SELECT COUNT(*) FROM kill"));
     }
 
+    [Fact]
+    public void ASnapshotThatRollsBackDoesNotMoveTheProfilesCurrentCharacter()
+    {
+        Apply("A", KeyframeFor("Alice", "G1"));
+
+        // A keyframe for a new character that fails at its last write, so the row inserted for
+        // "Carol" is rolled back. Its id is then free, and SQLite hands it to the next insert.
+        ExecuteRaw(DatabasePath,
+            """
+            CREATE TRIGGER fail_game BEFORE UPDATE OF game_id ON character
+            WHEN NEW.game_id = 'FAIL' BEGIN SELECT RAISE(ABORT, 'injected failure'); END
+            """);
+        Assert.ThrowsAny<SqliteException>(() => Apply("A", KeyframeFor("Carol", "FAIL")));
+        Assert.Null(_store.GetCharacter(Key("A", "Carol")));
+
+        Apply("B", KeyframeFor("Bob", "G3"));
+
+        // An unnamed snapshot belongs to A's current character, which is still Alice: the one
+        // that failed never landed, and the id it was given is Bob's now.
+        Apply("A", """{"schemaVersion":2,"updatedAt":1717000099000,"identity":{"account":"Changed","realm":"USWest","difficulty":1,"charFlags":36,"ladder":true}}""");
+
+        Assert.Equal("Changed", _store.GetCharacter(Key("A", "Alice"))!.Identity.Account);
+        Assert.Equal("Acct", _store.GetCharacter(Key("B", "Bob"))!.Identity.Account);
+    }
+
     private void Apply(string profile, string json) => _store.Apply(profile, Parse(json));
 
     /// <summary>A keyframe for a different character: a level-40 Barbarian with one ring in its stash.</summary>
