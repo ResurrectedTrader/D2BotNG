@@ -62,7 +62,8 @@ public class HandoffManager
         using var adoptedEvent = new EventWaitHandle(false, EventResetMode.ManualReset, adoptedEventName);
 
         string? manifestPath = null;
-        var successorStarted = false;
+        Process? successor = null;
+        var manifestReleased = false;
         try
         {
             var manifest = await BuildManifestAsync(adoptedEventName);
@@ -104,12 +105,13 @@ public class HandoffManager
             _writeGate.Close();
 
             _logger.LogInformation("Spawning successor: {Exe} {Args}", exe, string.Join(' ', startInfo.ArgumentList));
-            var successor = Process.Start(startInfo)
+            successor = Process.Start(startInfo)
                 ?? throw new InvalidOperationException("Failed to start successor process");
-            successorStarted = true;
 
             _logger.LogInformation("Successor PID {Pid}. Waiting for Adopted signal...", successor.Id);
             var adopted = await Task.Run(() => adoptedEvent.WaitOne(TimeSpan.FromSeconds(30)), cancellationToken);
+            manifestReleased = true;
+            _ = ReleaseManifestAsync(manifestPath, adopted, successor.WaitForExitAsync(CancellationToken.None));
             if (!adopted)
             {
                 if (successor.HasExited)
@@ -141,14 +143,41 @@ public class HandoffManager
         }
         catch
         {
-            // Cleanup manifest on any failure path so it doesn't accumulate in %TEMP%.
-            CleanupManifest(manifestPath);
+            // Cleanup manifest on any failure path so it doesn't accumulate in %TEMP% — but not
+            // from under a successor that is running and may not have read it yet.
+            if (successor == null) CleanupManifest(manifestPath);
+            else if (!manifestReleased) _ = ReleaseManifestAsync(manifestPath!, false, successor.WaitForExitAsync(CancellationToken.None));
+
             // Only take the data directory back if no successor ever got as far as starting;
             // once one exists we cannot tell whether it has begun migrating, and sharing the
             // directory with it is the failure this gate prevents.
-            if (!successorStarted) _writeGate.Reopen();
+            if (successor == null) _writeGate.Reopen();
             throw;
         }
+    }
+
+    /// <summary>
+    /// Deletes the manifest — which carries session keys — as soon as no successor can still
+    /// need it. One that signalled Adopted has already read the whole file (it reads it before
+    /// signalling), and one that exited never will. One that is still running without having
+    /// signalled may just be slow and about to read it, so the file is kept until it exits.
+    /// </summary>
+    /// <returns>Completes once the manifest has been deleted.</returns>
+    internal async Task ReleaseManifestAsync(string manifestPath, bool adopted, Task successorExited)
+    {
+        if (!adopted && !successorExited.IsCompleted)
+        {
+            try
+            {
+                await successorExited;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Lost track of the successor; deleting the handoff manifest now");
+            }
+        }
+
+        CleanupManifest(manifestPath);
     }
 
     private async Task<HandoffManifest> BuildManifestAsync(string adoptedEventName)
