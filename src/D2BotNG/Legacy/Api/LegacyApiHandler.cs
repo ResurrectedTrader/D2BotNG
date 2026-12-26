@@ -314,9 +314,12 @@ public class LegacyApiHandler
             return response;
         }
 
-        // Set tag in memory only — web API tags are temporary (e.g. game action payloads)
-        // and should not be persisted to disk. The D2BS setTag handler persists separately.
+        // Not saved here — web API tags are temporary (e.g. game action payloads); the D2BS
+        // setTag handler saves. The profile is the repository's own object, though, so the
+        // next save of any profile writes the tag too (as D2Bot#'s did). It must be broadcast:
+        // otherwise the UI shows the old tag, and saving the profile there puts it back.
         profile.InfoTag = request.Args[1];
+        await _profileEngine.NotifyProfileStateChangedAsync(profile.Name, includeProfile: true);
 
         response.Status = "success";
         response.Body = JsonSerializer.Serialize(LegacyProfileExport.FromProfile(profile, _profileEngine.GetInstance(profile.Name)));
