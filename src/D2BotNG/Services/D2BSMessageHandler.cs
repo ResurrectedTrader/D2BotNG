@@ -523,8 +523,7 @@ public class D2BSMessageHandler : BackgroundService
                 resurrected: _captureStore.CurrentFlavor(profile.Name) == GameFlavor.D2R);
             var imagesDir = Path.Combine(_paths.BasePath, "images");
             Directory.CreateDirectory(imagesDir);
-            var index = Directory.GetFiles(imagesDir, item.Name + "*").Length + 1;
-            var path = Path.Combine(imagesDir, $"{item.Name}{index}.png");
+            var path = NextItemImagePath(imagesDir, item.Name);
             AtomicFile.WriteAllBytes(path, png);
             _logger.LogDebug("Saved item screenshot to {Path}", path);
         }
@@ -532,6 +531,24 @@ public class D2BSMessageHandler : BackgroundService
         {
             _logger.LogWarning(ex, "Failed to save item screenshot");
         }
+    }
+
+    /// <summary>
+    /// Where the next screenshot of an item goes: <c>&lt;name&gt;&lt;n&gt;.png</c>, numbered as
+    /// D2Bot# did, but never over an existing file. The count alone collides once one is
+    /// deleted, and the item name comes from the script, so anything that is not a valid file
+    /// name character (a path separator included) is replaced.
+    /// </summary>
+    internal static string NextItemImagePath(string imagesDir, string itemName)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var name = new string(itemName.Select(c => invalid.Contains(c) ? '_' : c).ToArray());
+
+        var index = Directory.GetFiles(imagesDir, name + "*").Length + 1;
+        string path;
+        while (File.Exists(path = Path.Combine(imagesDir, $"{name}{index}.png")))
+            index++;
+        return path;
     }
 
     /// <summary>
