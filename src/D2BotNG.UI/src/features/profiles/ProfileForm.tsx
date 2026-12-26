@@ -10,6 +10,9 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
+  type Dispatch,
+  type SetStateAction,
 } from "react";
 import {
   Button,
@@ -79,6 +82,79 @@ const modeOptions = [
   { value: String(GameMode.TCP_JOIN), label: "TCP/IP Join" },
 ];
 
+/** The editable fields of a profile, in the shapes the form holds them. */
+interface FormValues {
+  name: string;
+  group: string;
+  d2Path: string;
+  account: string;
+  password: string;
+  character: string;
+  realm: Realm;
+  difficulty: Difficulty;
+  mode: GameMode;
+  gameName: string;
+  gamePass: string;
+  parameters: string;
+  entryScript: string;
+  infoTag: string;
+  keyList: string;
+  proxy: string;
+  framework: string;
+  schedule: string;
+  runsPerKey: number;
+  switchKeysOnRestart: boolean;
+  visible: boolean;
+  windowX: string;
+  windowY: string;
+  scheduleEnabled: boolean;
+  discordWebhooks: DiscordWebhookInput[];
+  envVars: EnvVar[];
+}
+
+function formValuesOf(defaults: Partial<Profile> | undefined): FormValues {
+  return {
+    name: defaults?.name ?? "",
+    group: defaults?.group ?? "",
+    d2Path: defaults?.d2Path ?? "",
+    account: defaults?.account ?? "",
+    password: defaults?.password ?? "",
+    character: defaults?.character ?? "",
+    realm: defaults?.realm || Realm.US_EAST,
+    difficulty: defaults?.difficulty || Difficulty.HIGHEST,
+    mode: defaults?.mode || GameMode.BATTLE_NET,
+    gameName: defaults?.gameName ?? "",
+    gamePass: defaults?.gamePass ?? "",
+    parameters: defaults?.parameters ?? "-w -sleepy -ftj",
+    entryScript: defaults?.entryScript ?? "",
+    infoTag: defaults?.infoTag ?? "",
+    keyList: defaults?.keyList ?? "",
+    proxy: defaults?.proxy ?? "",
+    framework: defaults?.framework ?? "",
+    schedule: defaults?.schedule ?? "",
+    runsPerKey: defaults?.runsPerKey ?? 0,
+    switchKeysOnRestart: defaults?.switchKeysOnRestart ?? false,
+    visible: defaults?.visible ?? true,
+    windowX: defaults?.windowLocation?.x?.toString() ?? "",
+    windowY: defaults?.windowLocation?.y?.toString() ?? "",
+    scheduleEnabled: defaults?.scheduleEnabled ?? true,
+    discordWebhooks: (defaults?.discordWebhooks ?? []).map((w) => ({
+      url: w.url,
+      postItems: w.postItems,
+      postConsole: w.postConsole,
+      postAnnounce: w.postAnnounce,
+    })),
+    envVars: Object.entries(defaults?.environment ?? {}).map(
+      ([key, value]) => ({ key, value }),
+    ),
+  };
+}
+
+/** Value equality for form fields (the list fields hold plain objects). */
+function sameValue(a: unknown, b: unknown): boolean {
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
+}
+
 export function ProfileForm({
   profile,
   initialValues,
@@ -100,58 +176,41 @@ export function ProfileForm({
     return new Set(profilesData.map((p) => p.profile.name.toLowerCase()));
   }, [profilesData]);
 
-  // Form state
-  const [name, setName] = useState(defaults?.name ?? "");
-  const [group, setGroup] = useState(defaults?.group ?? "");
-  const [d2Path, setD2Path] = useState(defaults?.d2Path ?? "");
-  const [account, setAccount] = useState(defaults?.account ?? "");
-  const [password, setPassword] = useState(defaults?.password ?? "");
-  const [character, setCharacter] = useState(defaults?.character ?? "");
-  const [realm, setRealm] = useState(defaults?.realm ?? Realm.US_EAST);
-  const [difficulty, setDifficulty] = useState(
-    defaults?.difficulty ?? Difficulty.HIGHEST,
-  );
-  const [mode, setMode] = useState(defaults?.mode ?? GameMode.BATTLE_NET);
-  const [gameName, setGameName] = useState(defaults?.gameName ?? "");
-  const [gamePass, setGamePass] = useState(defaults?.gamePass ?? "");
-  const [parameters, setParameters] = useState(
-    defaults?.parameters ?? "-w -sleepy -ftj",
-  );
-  const [entryScript, setEntryScript] = useState(defaults?.entryScript ?? "");
-  const [infoTag, setInfoTag] = useState(defaults?.infoTag ?? "");
-  const [keyList, setKeyList] = useState(defaults?.keyList ?? "");
-  const [proxy, setProxy] = useState(defaults?.proxy ?? "");
-  const [framework, setFramework] = useState(defaults?.framework ?? "");
-  const [schedule, setSchedule] = useState(defaults?.schedule ?? "");
-  const [runsPerKey, setRunsPerKey] = useState(defaults?.runsPerKey ?? 0);
+  // Form state. Seeded once from the defaults; later changes to them are merged in
+  // by the effect below rather than replacing what the user has typed.
+  const [initial] = useState(() => formValuesOf(defaults));
+  const [name, setName] = useState(initial.name);
+  const [group, setGroup] = useState(initial.group);
+  const [d2Path, setD2Path] = useState(initial.d2Path);
+  const [account, setAccount] = useState(initial.account);
+  const [password, setPassword] = useState(initial.password);
+  const [character, setCharacter] = useState(initial.character);
+  const [realm, setRealm] = useState(initial.realm);
+  const [difficulty, setDifficulty] = useState(initial.difficulty);
+  const [mode, setMode] = useState(initial.mode);
+  const [gameName, setGameName] = useState(initial.gameName);
+  const [gamePass, setGamePass] = useState(initial.gamePass);
+  const [parameters, setParameters] = useState(initial.parameters);
+  const [entryScript, setEntryScript] = useState(initial.entryScript);
+  const [infoTag, setInfoTag] = useState(initial.infoTag);
+  const [keyList, setKeyList] = useState(initial.keyList);
+  const [proxy, setProxy] = useState(initial.proxy);
+  const [framework, setFramework] = useState(initial.framework);
+  const [schedule, setSchedule] = useState(initial.schedule);
+  const [runsPerKey, setRunsPerKey] = useState(initial.runsPerKey);
   const [switchKeysOnRestart, setSwitchKeysOnRestart] = useState(
-    defaults?.switchKeysOnRestart ?? false,
+    initial.switchKeysOnRestart,
   );
-  const [visible, setVisible] = useState(defaults?.visible ?? true);
-  const [windowX, setWindowX] = useState(
-    defaults?.windowLocation?.x?.toString() ?? "",
-  );
-  const [windowY, setWindowY] = useState(
-    defaults?.windowLocation?.y?.toString() ?? "",
-  );
+  const [visible, setVisible] = useState(initial.visible);
+  const [windowX, setWindowX] = useState(initial.windowX);
+  const [windowY, setWindowY] = useState(initial.windowY);
   const [scheduleEnabled, setScheduleEnabled] = useState(
-    defaults?.scheduleEnabled ?? true,
+    initial.scheduleEnabled,
   );
   const [discordWebhooks, setDiscordWebhooks] = useState<DiscordWebhookInput[]>(
-    () =>
-      (defaults?.discordWebhooks ?? []).map((w) => ({
-        url: w.url,
-        postItems: w.postItems,
-        postConsole: w.postConsole,
-        postAnnounce: w.postAnnounce,
-      })),
+    initial.discordWebhooks,
   );
-  const [envVars, setEnvVars] = useState<EnvVar[]>(() =>
-    Object.entries(defaults?.environment ?? {}).map(([key, value]) => ({
-      key,
-      value,
-    })),
-  );
+  const [envVars, setEnvVars] = useState<EnvVar[]>(initial.envVars);
 
   // Track which fields have been touched (blurred)
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -169,48 +228,50 @@ export function ProfileForm({
     setTouched((prev) => ({ ...prev, [field]: true }));
   }, []);
 
-  // Update form when defaults change (profile or initialValues)
+  // Merge changes to the defaults (profile or initialValues) into the form. The
+  // profile message is re-sent whenever its run/chicken/death counters move, so
+  // while a bot runs this fires every game: replacing every field would discard
+  // whatever the user is typing. Instead a field takes the new value only when its
+  // own default actually changed and the user hasn't edited it.
+  const baseline = useRef(initial);
   useEffect(() => {
-    if (defaults) {
-      setName(defaults.name ?? "");
-      setGroup(defaults.group ?? "");
-      setD2Path(defaults.d2Path ?? "");
-      setAccount(defaults.account ?? "");
-      setPassword(defaults.password ?? "");
-      setCharacter(defaults.character ?? "");
-      setRealm(defaults.realm || Realm.US_EAST);
-      setDifficulty(defaults.difficulty || Difficulty.HIGHEST);
-      setMode(defaults.mode || GameMode.BATTLE_NET);
-      setGameName(defaults.gameName ?? "");
-      setGamePass(defaults.gamePass ?? "");
-      setParameters(defaults.parameters ?? "-w -sleepy -ftj");
-      setEntryScript(defaults.entryScript ?? "");
-      setInfoTag(defaults.infoTag ?? "");
-      setKeyList(defaults.keyList ?? "");
-      setProxy(defaults.proxy ?? "");
-      setFramework(defaults.framework ?? "");
-      setSchedule(defaults.schedule ?? "");
-      setRunsPerKey(defaults.runsPerKey ?? 0);
-      setSwitchKeysOnRestart(defaults.switchKeysOnRestart ?? false);
-      setVisible(defaults.visible ?? true);
-      setWindowX(defaults.windowLocation?.x?.toString() ?? "");
-      setWindowY(defaults.windowLocation?.y?.toString() ?? "");
-      setScheduleEnabled(defaults.scheduleEnabled ?? true);
-      setDiscordWebhooks(
-        (defaults.discordWebhooks ?? []).map((w) => ({
-          url: w.url,
-          postItems: w.postItems,
-          postConsole: w.postConsole,
-          postAnnounce: w.postAnnounce,
-        })),
-      );
-      setEnvVars(
-        Object.entries(defaults.environment ?? {}).map(([key, value]) => ({
-          key,
-          value,
-        })),
-      );
+    if (!defaults) return;
+    const prev = baseline.current;
+    const next = formValuesOf(defaults);
+    baseline.current = next;
+    function merge<K extends keyof FormValues>(
+      key: K,
+      set: Dispatch<SetStateAction<FormValues[K]>>,
+    ) {
+      if (sameValue(prev[key], next[key])) return;
+      set((current) => (sameValue(current, prev[key]) ? next[key] : current));
     }
+    merge("name", setName);
+    merge("group", setGroup);
+    merge("d2Path", setD2Path);
+    merge("account", setAccount);
+    merge("password", setPassword);
+    merge("character", setCharacter);
+    merge("realm", setRealm);
+    merge("difficulty", setDifficulty);
+    merge("mode", setMode);
+    merge("gameName", setGameName);
+    merge("gamePass", setGamePass);
+    merge("parameters", setParameters);
+    merge("entryScript", setEntryScript);
+    merge("infoTag", setInfoTag);
+    merge("keyList", setKeyList);
+    merge("proxy", setProxy);
+    merge("framework", setFramework);
+    merge("schedule", setSchedule);
+    merge("runsPerKey", setRunsPerKey);
+    merge("switchKeysOnRestart", setSwitchKeysOnRestart);
+    merge("visible", setVisible);
+    merge("windowX", setWindowX);
+    merge("windowY", setWindowY);
+    merge("scheduleEnabled", setScheduleEnabled);
+    merge("discordWebhooks", setDiscordWebhooks);
+    merge("envVars", setEnvVars);
   }, [defaults]);
 
   // Give a NEW profile a framework so the common single-framework case needs no
