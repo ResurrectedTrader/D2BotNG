@@ -372,6 +372,42 @@ public abstract class FileRepository<TItem, TList> : IDisposable
         }
     }
 
+    /// <summary>
+    /// Read-modify-write of one entity, under the repository lock. <paramref name="update" /> is
+    /// handed the entity stored under <paramref name="key" /> NOW and returns what to store: the
+    /// same instance after changing it, a replacement, or null to leave it (and the file) as is.
+    ///
+    /// Use this rather than GetByKeyAsync → modify → UpdateAsync. That sequence works on whatever
+    /// copy it read: a write to the same entity in between (a run counted while the user saves the
+    /// profile) is undone by the stale copy, or undoes the change being made.
+    /// </summary>
+    /// <returns>The stored entity afterwards, or null when nothing is stored under the key.</returns>
+    public async Task<TItem?> UpdateByKeyAsync(string key, Func<TItem, TItem?> update)
+    {
+        await EnsureLoadedAsync();
+
+        await Lock.WaitAsync();
+        try
+        {
+            var index = _data.FindIndex(e => GetKey(e) == key);
+            if (index < 0) return default;
+
+            var updated = update(_data[index]);
+            if (updated == null) return _data[index];
+
+            if (GetKey(updated) != key)
+                throw new InvalidOperationException($"{typeof(TItem).Name} '{key}' cannot change its key here");
+
+            _data[index] = updated;
+            await SaveAsync();
+            return updated;
+        }
+        finally
+        {
+            Lock.Release();
+        }
+    }
+
     public async Task<TItem> UpdateAsync(TItem entity)
     {
         await EnsureLoadedAsync();
