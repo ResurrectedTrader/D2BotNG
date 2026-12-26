@@ -93,8 +93,9 @@ export function ItemSearchTab({
    * every picker below are read out of the chosen game's tables, and the request names it.
    *
    * The games on offer are the ones the captures hold, in GameVariant order; the reader's pick
-   * stands while that game still has captures, and otherwise it is the first there is. With only
-   * one, there is nothing to choose and no control is drawn.
+   * stands while that game still has captures, and otherwise it is the first there is (which
+   * clears the search — see below). With only one, there is nothing to choose and no control is
+   * drawn.
    */
   const variants = useMemo(
     () =>
@@ -109,6 +110,20 @@ export function ItemSearchTab({
     chosenVariant !== null && variants.includes(chosenVariant)
       ? chosenVariant
       : (variants[0] ?? GameVariant.LOD_114D);
+
+  /**
+   * Keeps the stored game in step with the one searched. When the chosen game's last capture goes
+   * (forgotten, say), the search moves to another game on its own, and its filters and results are
+   * still rows of the old game's tables — so it starts over exactly as a manual switch does. On a
+   * fresh store this only pins the game nothing was chosen in yet, while the filters are still
+   * empty. Skipped for an empty list, which is no evidence that any game has gone.
+   */
+  useEffect(() => {
+    if (characters.length > 0 && chosenVariant !== variant) {
+      chooseVariant(variant);
+    }
+  }, [characters.length, chosenVariant, variant, chooseVariant]);
+
   const searchable = useMemo(
     () =>
       characters.filter(
