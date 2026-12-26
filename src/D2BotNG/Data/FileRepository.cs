@@ -22,6 +22,13 @@ public abstract class FileRepository<TItem, TList> : IDisposable
 
     private readonly Paths _paths;
     private readonly DataWriteGate _writeGate;
+    private readonly string _fileName;
+
+    // The data directory _data was read from, and so the one every save writes back to. Bound at
+    // load rather than read off Paths per write: Paths follows a base-path change the moment the
+    // settings are saved, before ReloadAsync has run, and a save in between would otherwise write
+    // the OLD folder's list over the new folder's file — which the reload then reads back.
+    private string? _directory;
     private ILogger? _logger;
     protected ILogger Logger => _logger ??= TrackingLoggerFactory.ForContext(GetType());
 
@@ -29,7 +36,7 @@ public abstract class FileRepository<TItem, TList> : IDisposable
     {
         _paths = paths;
         _writeGate = writeGate;
-        FilePath = fileName;
+        _fileName = fileName;
     }
 
     /// <summary>
@@ -39,7 +46,7 @@ public abstract class FileRepository<TItem, TList> : IDisposable
     /// </summary>
     protected bool CanWrite => !_writeGate.IsClosed;
 
-    private string FilePath => Path.Combine(_paths.DataDirectory, field);
+    private string FilePath => Path.Combine(_directory ?? _paths.DataDirectory, _fileName);
 
     /// <summary>
     /// Returns the unique key for the given entity.
@@ -71,6 +78,7 @@ public abstract class FileRepository<TItem, TList> : IDisposable
         try
         {
             if (_loaded) return;
+            _directory = _paths.DataDirectory;
             var migrated = await LoadAsync();
             _loaded = true;
             // Persist the upgraded shape immediately so the migration is one-time
@@ -271,15 +279,28 @@ public abstract class FileRepository<TItem, TList> : IDisposable
     }
 
     /// <summary>
-    /// Forces a reload from disk. Used after migration or path change.
+    /// Forces a reload from disk, from the data directory as it is now. Used after migration or
+    /// path change; from here on saves go to that directory.
     /// </summary>
     public async Task ReloadAsync()
     {
         await Lock.WaitAsync();
         try
         {
+            var previousDirectory = _directory;
+            _directory = _paths.DataDirectory;
             var tempData = new List<TItem>();
-            var migrated = await LoadFileIntoAsync(tempData);
+            bool migrated;
+            try
+            {
+                migrated = await LoadFileIntoAsync(tempData);
+            }
+            catch
+            {
+                // _data is still the previous folder's, so it must keep saving there.
+                _directory = previousDirectory;
+                throw;
+            }
 
             _data.Clear();
             _data.AddRange(tempData);

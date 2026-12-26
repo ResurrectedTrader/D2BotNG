@@ -38,6 +38,10 @@ public class CharacterStateService : IHostedService, IDisposable
     private readonly HashSet<string> _reportedThisSession = [];
     private bool _dirty;
 
+    // Serialises writes of characters.json with ReloadAsync, so a persist cannot land the old
+    // data folder's characters in the new folder's file between the reload and the swap.
+    private readonly SemaphoreSlim _persistLock = new(1, 1);
+
     private readonly CancellationTokenSource _cts = new();
     private Task? _persistTask;
 
@@ -58,16 +62,7 @@ public class CharacterStateService : IHostedService, IDisposable
             var persisted = await _repository.GetAllAsync();
             lock (_lock)
             {
-                foreach (var c in persisted)
-                {
-                    // Clone: GetAllAsync hands back the repository's cached instances, so
-                    // mutating them here would corrupt the repo's in-memory copy.
-                    var character = c.Clone();
-                    // Drop the persisted area-entry time so "time in area" can't count
-                    // from a previous session until the char actually reports in-game.
-                    character.AreaEnteredAt = null;
-                    _characters[character.Profile] = character;
-                }
+                LoadPersisted(persisted);
             }
 
             _logger.LogInformation("Loaded {Count} persisted character(s)", persisted.Count);
@@ -78,6 +73,53 @@ public class CharacterStateService : IHostedService, IDisposable
         }
 
         _persistTask = PersistLoopAsync(_cts.Token);
+    }
+
+    /// <summary>Fills the live map from persisted characters. Called under <see cref="_lock" />.</summary>
+    private void LoadPersisted(IEnumerable<Character> persisted)
+    {
+        foreach (var c in persisted)
+        {
+            // Clone: GetAllAsync hands back the repository's cached instances, so
+            // mutating them here would corrupt the repo's in-memory copy.
+            var character = c.Clone();
+            // Drop the persisted area-entry time so "time in area" can't count
+            // from a previous session until the char actually reports in-game.
+            character.AreaEnteredAt = null;
+            _characters[character.Profile] = character;
+        }
+    }
+
+    /// <summary>
+    /// Switches to the characters.json of the data folder as it is now, after a base-path change.
+    /// What is still pending is written back to the folder it belongs to first; then the new
+    /// folder's characters replace the old ones, and every client is sent them.
+    /// </summary>
+    public async Task ReloadAsync()
+    {
+        await _persistLock.WaitAsync();
+        try
+        {
+            await PersistIfDirtyCoreAsync();
+            await _repository.ReloadAsync();
+            var persisted = await _repository.GetAllAsync();
+            lock (_lock)
+            {
+                _characters.Clear();
+                LoadPersisted(persisted);
+                _dirty = false;
+            }
+        }
+        finally
+        {
+            _persistLock.Release();
+        }
+
+        _eventBroadcaster.Broadcast(new Event
+        {
+            Timestamp = Timestamp.FromDateTime(DateTime.UtcNow),
+            CharactersSnapshot = GetSnapshot()
+        });
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
@@ -443,6 +485,19 @@ public class CharacterStateService : IHostedService, IDisposable
 
     private async Task PersistIfDirtyAsync()
     {
+        await _persistLock.WaitAsync();
+        try
+        {
+            await PersistIfDirtyCoreAsync();
+        }
+        finally
+        {
+            _persistLock.Release();
+        }
+    }
+
+    private async Task PersistIfDirtyCoreAsync()
+    {
         List<Character> snapshot;
         lock (_lock)
         {
@@ -465,6 +520,7 @@ public class CharacterStateService : IHostedService, IDisposable
     public void Dispose()
     {
         _cts.Dispose();
+        _persistLock.Dispose();
         GC.SuppressFinalize(this);
     }
 }

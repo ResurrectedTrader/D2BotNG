@@ -25,6 +25,7 @@ public class SettingsServiceImpl : SettingsService.SettingsServiceBase
     private readonly ItemRepository _itemRepository;
     private readonly ProfileEngine _profileEngine;
     private readonly CaptureStore _captureStore;
+    private readonly CharacterStateService _characterStateService;
     private readonly EventBroadcaster _eventBroadcaster;
 
     public SettingsServiceImpl(
@@ -39,6 +40,7 @@ public class SettingsServiceImpl : SettingsService.SettingsServiceBase
         ItemRepository itemRepository,
         ProfileEngine profileEngine,
         CaptureStore captureStore,
+        CharacterStateService characterStateService,
         EventBroadcaster eventBroadcaster)
     {
         _settingsRepository = settingsRepository;
@@ -52,6 +54,7 @@ public class SettingsServiceImpl : SettingsService.SettingsServiceBase
         _itemRepository = itemRepository;
         _profileEngine = profileEngine;
         _captureStore = captureStore;
+        _characterStateService = characterStateService;
         _eventBroadcaster = eventBroadcaster;
     }
 
@@ -74,6 +77,9 @@ public class SettingsServiceImpl : SettingsService.SettingsServiceBase
             await _frameworkRepository.ReloadAsync();
             await _scheduleRepository.ReloadAsync();
             await _patchRepository.ReloadAsync();
+            // characters.json too — and the live map built from it, which would otherwise be
+            // written over the new folder's file on its next persist. Sends its own snapshot.
+            await _characterStateService.ReloadAsync();
 
             // Ensure a default framework exists at the new path and every profile
             // references one, then rebuild the item (mules) watchers for it.
