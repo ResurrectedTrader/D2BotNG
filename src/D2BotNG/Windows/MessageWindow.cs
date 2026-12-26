@@ -361,22 +361,10 @@ public class MessageWindow : IDisposable
             _logger.LogDebug("WM_COPYDATA received: sender={Sender}, type={Type}, len={Len}, data={Data}",
                 raw.SenderHandle, raw.Type, raw.Length, data);
 
-            // Normalize heartbeat event. Only reachable for a sender that doesn't set the
-            // 0xBBBB mode (handled by the fast path in HandleCopyData) — its heartbeat comes
-            // down the queue and the consumer's "heartBeat" case records it, later but
-            // correctly.
-            if (data.Contains("heartBeat"))
-            {
-                data = JsonSerializer.Serialize(new ProfileMessage
-                {
-                    Function = "heartBeat"
-                });
-            }
-
             return new D2BSMessage
             {
                 SenderHandle = raw.SenderHandle,
-                Message = JsonSerializer.Deserialize<ProfileMessage>(data)!
+                Message = ParseMessage(data)!
             };
         }
         catch (Exception ex)
@@ -387,6 +375,39 @@ public class MessageWindow : IDisposable
                 raw.SenderHandle, raw.Length, data);
             return null;
         }
+    }
+
+    /// <summary>
+    /// Reads a payload as a message envelope, recognising heartbeats from senders that don't
+    /// set the 0xBBBB mode (handled by the fast path in HandleCopyData) — those come down the
+    /// queue and the consumer's "heartBeat" case records them, later but correctly.
+    /// </summary>
+    /// <remarks>
+    /// An envelope naming "heartBeat" as its function is one already. Text that is not an
+    /// envelope with a function but mentions "heartBeat" is taken as one too, as D2Bot# did,
+    /// since a sender may well not wrap it. What is NOT one is an envelope naming some other
+    /// function that merely contains the word: every message containing it used to be turned
+    /// into a heartbeat, so a console line or status reporting a missed heartbeat was swallowed
+    /// and counted as proof of life — exactly what the watchdog must not be fed.
+    /// </remarks>
+    internal static ProfileMessage? ParseMessage(string data)
+    {
+        ProfileMessage? message;
+        try
+        {
+            message = JsonSerializer.Deserialize<ProfileMessage>(data);
+        }
+        catch (Exception) when (data.Contains("heartBeat"))
+        {
+            message = null;
+        }
+
+        if (string.IsNullOrEmpty(message?.Function) && data.Contains("heartBeat"))
+        {
+            message = new ProfileMessage { Function = "heartBeat" };
+        }
+
+        return message;
     }
 
     private nint WndProc(nint hWnd, uint msg, nint wParam, nint lParam)
