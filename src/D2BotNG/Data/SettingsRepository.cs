@@ -11,15 +11,22 @@ public class SettingsRepository
 {
     private static readonly ILogger Logger = TrackingLoggerFactory.ForContext(typeof(SettingsRepository));
 
-    private readonly string _filePath = Path.Combine(AppContext.BaseDirectory, "d2botng.json");
+    private readonly string _filePath;
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly DataWriteGate _writeGate;
     private Settings? _settings;
     private bool _loaded;
 
     public SettingsRepository(DataWriteGate writeGate)
+        : this(writeGate, Path.Combine(AppContext.BaseDirectory, "d2botng.json"))
+    {
+    }
+
+    /// <summary>A settings file somewhere other than next to the exe — for tests.</summary>
+    internal SettingsRepository(DataWriteGate writeGate, string filePath)
     {
         _writeGate = writeGate;
+        _filePath = filePath;
     }
 
     /// <summary>
@@ -49,7 +56,9 @@ public class SettingsRepository
                 {
                     _settings = ProtobufJsonConfig.Parser.Parse<Settings>(json);
                 }
-                catch (InvalidProtocolBufferException ex)
+                // InvalidJsonException (malformed JSON) derives from IOException, not from
+                // InvalidProtocolBufferException, so it has to be named on its own.
+                catch (Exception ex) when (ex is InvalidProtocolBufferException or InvalidJsonException)
                 {
                     // Corrupt/truncated settings (see AtomicFile). This is the first
                     // file read at startup, so throwing would make every launch die —
