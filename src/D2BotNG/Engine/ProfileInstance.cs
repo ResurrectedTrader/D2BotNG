@@ -183,11 +183,41 @@ public class ProfileInstance : IDisposable
         }
     }
 
+    /// <summary>How the game window of a live process is found. Replaced only by tests.</summary>
+    internal Func<Process, nint> FindGameWindow { get; set; } = process => process.GameWindow;
+
+    /// <summary>
+    /// The game window of this profile's game while that game is running, else 0.
+    /// </summary>
+    /// <remarks>
+    /// A stopped profile keeps its last <see cref="Process"/>, and <c>GameWindow</c> looks windows
+    /// up by pid. Once the game has exited its pid can be reused — on a busy machine, by another
+    /// profile's game — so without the exit check Show, Hide and the visibility shown in the UI
+    /// could act on a window belonging to a different process. <c>HasExited</c> asks about the
+    /// process this object has a handle to, which a reused pid cannot fool.
+    /// </remarks>
+    public nint LiveGameWindow()
+    {
+        var process = Process;
+        if (process == null) return 0;
+        try
+        {
+            if (process.HasExited) return 0;
+        }
+        catch (Exception)
+        {
+            // Disposed by a newer launch, or never attached: not a game we can vouch for.
+            return 0;
+        }
+
+        return FindGameWindow(process);
+    }
+
     public ProfileState GetState()
     {
         // The registered window when there is one: Process.GameWindow is an EnumWindows sweep of
         // every top-level window in the session, and this runs for every status a bot sends.
-        var hwnd = GameWindowHandle != 0 ? GameWindowHandle : Process?.GameWindow ?? 0;
+        var hwnd = GameWindowHandle != 0 ? GameWindowHandle : LiveGameWindow();
         return new ProfileState
         {
             ProfileName = ProfileName,
