@@ -68,18 +68,30 @@ const BASE = "/assets/rendering/hd";
 let index: Promise<HdIndex> | null = null;
 const archives = new Map<number, Promise<Uint8Array>>();
 
+// A failed load is dropped rather than kept, so the next sprite asks again. Kept, one failed
+// fetch would leave every item without its D2R art until the page was reloaded.
 function loadIndex(): Promise<HdIndex> {
-  index ??= fetch(`${BASE}/hdart.json`).then((r) => r.json());
+  if (!index) {
+    const pending = fetch(`${BASE}/hdart.json`).then((r) => r.json());
+    pending.catch(() => {
+      if (index === pending) index = null;
+    });
+    index = pending;
+  }
   return index;
 }
 
 function loadArchive(n: number): Promise<Uint8Array> {
   let pending = archives.get(n);
   if (!pending) {
-    pending = fetch(`${BASE}/hdart${n}.pngx`)
+    const loading = fetch(`${BASE}/hdart${n}.pngx`)
       .then((r) => r.arrayBuffer())
       .then((b) => new Uint8Array(b));
-    archives.set(n, pending);
+    loading.catch(() => {
+      if (archives.get(n) === loading) archives.delete(n);
+    });
+    archives.set(n, loading);
+    pending = loading;
   }
   return pending;
 }

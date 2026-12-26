@@ -24,7 +24,8 @@ let forVariant: ((variant: GameVariant) => TooltipEngine) | null = null;
 /**
  * The 1.14d engine, loading the tables on first use. Concurrent callers share one import: several
  * item tiles mounting at once is the normal case, and each awaiting its own copy would parse the
- * tables several times over.
+ * tables several times over. A failed import is not kept: the next caller tries again, where a
+ * cached rejection would leave every view without its tables until the page was reloaded.
  *
  * 1.14d is also the VOCABULARY of everything that is not one character's items — the search
  * catalogue, the game names — because the search contract speaks its rows and the store
@@ -33,7 +34,9 @@ let forVariant: ((variant: GameVariant) => TooltipEngine) | null = null;
 export function loadToolkit(): Promise<TooltipEngine> {
   if (engine) return Promise.resolve(engine);
 
-  loading ??= import("d2itemtoolkit").then((module) => {
+  if (loading) return loading;
+
+  const pending = import("d2itemtoolkit").then((module) => {
     engine = module.TooltipEngine.embedded;
     packedStat = module.isPackedStat;
     // The proto enum mirrors the library's values, which is what makes the cast a translation.
@@ -41,8 +44,11 @@ export function loadToolkit(): Promise<TooltipEngine> {
       module.TooltipEngine.forVariant(variant as number as ToolkitVariant);
     return engine;
   });
-
-  return loading;
+  pending.catch(() => {
+    if (loading === pending) loading = null;
+  });
+  loading = pending;
+  return pending;
 }
 
 /** The engine if it is already loaded, else null. For render paths that cannot await. */

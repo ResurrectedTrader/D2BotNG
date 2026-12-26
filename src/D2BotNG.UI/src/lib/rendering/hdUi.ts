@@ -112,34 +112,54 @@ interface UiIndex {
 
 const BASE = "/assets/rendering/hd";
 
-let index: Promise<UiIndex> | null = null;
+// One entry, in a map like the others so the same failure handling covers it.
+const index = new Map<string, Promise<UiIndex>>();
 const archives = new Map<number, Promise<Uint8Array>>();
 const urls = new Map<string, Promise<string | null>>();
 
-function loadIndex(): Promise<UiIndex> {
-  index ??= fetch(`${BASE}/hdui.json`).then((r) => {
-    if (!r.ok) throw new Error(`hdui.json: ${r.status}`);
-    return r.json();
-  });
-  return index;
-}
-
-function loadArchive(n: number): Promise<Uint8Array> {
-  let pending = archives.get(n);
+/**
+ * Caches a load under `key` while it is pending or once it has succeeded, and forgets it when it
+ * fails, so the next caller asks again. Kept, one failed fetch would leave the panels without
+ * their art until the page was reloaded.
+ */
+function cached<K, V>(
+  cache: Map<K, Promise<V>>,
+  key: K,
+  load: () => Promise<V>,
+): Promise<V> {
+  let pending = cache.get(key);
   if (!pending) {
-    pending = fetch(`${BASE}/hdui${n}.pngx`)
-      .then((r) => r.arrayBuffer())
-      .then((b) => new Uint8Array(b));
-    archives.set(n, pending);
+    const loading = load();
+    loading.catch(() => {
+      if (cache.get(key) === loading) cache.delete(key);
+    });
+    cache.set(key, loading);
+    pending = loading;
   }
   return pending;
 }
 
+function loadIndex(): Promise<UiIndex> {
+  return cached(index, "hdui.json", () =>
+    fetch(`${BASE}/hdui.json`).then((r) => {
+      if (!r.ok) throw new Error(`hdui.json: ${r.status}`);
+      return r.json();
+    }),
+  );
+}
+
+function loadArchive(n: number): Promise<Uint8Array> {
+  return cached(archives, n, () =>
+    fetch(`${BASE}/hdui${n}.pngx`)
+      .then((r) => r.arrayBuffer())
+      .then((b) => new Uint8Array(b)),
+  );
+}
+
 /** A blob URL for one UI sprite, or null when the art has none by that name. Cached for good. */
 export function uiSpriteUrl(name: string): Promise<string | null> {
-  let pending = urls.get(name);
-  if (!pending) {
-    pending = loadIndex().then(async (ui) => {
+  return cached(urls, name, () =>
+    loadIndex().then(async (ui) => {
       const entry = ui.sprites[name];
       if (!entry) return null;
       const [archive, offset, length] = entry;
@@ -148,10 +168,8 @@ export function uiSpriteUrl(name: string): Promise<string | null> {
       return URL.createObjectURL(
         new Blob([bytes.slice(offset, offset + length)], { type: "image/png" }),
       );
-    });
-    urls.set(name, pending);
-  }
-  return pending;
+    }),
+  );
 }
 
 /**
@@ -186,7 +204,10 @@ export function useUiSprite(name: string | undefined): string | null {
       setUrl(null);
       return;
     }
-    uiSpriteUrl(name).then((u) => live && setUrl(u));
+    uiSpriteUrl(name).then(
+      (u) => live && setUrl(u),
+      () => live && setUrl(null),
+    );
     return () => {
       live = false;
     };

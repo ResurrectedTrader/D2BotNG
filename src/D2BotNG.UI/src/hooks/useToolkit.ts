@@ -27,9 +27,15 @@ export function useToolkit(
     if (!enabled || engine) return;
 
     let cancelled = false;
-    loadToolkit().then((loaded) => {
-      if (!cancelled) setEngine(loaded);
-    });
+    // A failed load leaves the tables absent rather than throwing out of the view; the next mount
+    // that wants them asks again, since `loadToolkit` does not keep the failure.
+    loadToolkit().then(
+      (loaded) => {
+        if (!cancelled) setEngine(loaded);
+      },
+      (error: unknown) =>
+        console.error("Loading the item tables failed", error),
+    );
 
     return () => {
       cancelled = true;
