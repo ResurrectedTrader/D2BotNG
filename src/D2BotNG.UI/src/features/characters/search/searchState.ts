@@ -7,7 +7,7 @@
  * another page) leave the search where it was.
  *
  * Only the QUESTION lives here. The results do not: React Query already caches them under the
- * request, so a remount with the same `submitted` gets its pages back without a round trip, and
+ * request and `searchId`, so a remount with the same `submitted` gets its pages back without a round trip, and
  * keeping a second copy of a few hundred items would be a copy to invalidate.
  *
  * A store rather than state lifted into `CharactersPage` because the panel owns all of this and
@@ -45,6 +45,12 @@ interface ItemSearchState {
   sort: SortChoice;
   filtersOpen: boolean;
   submitted: SearchItemsRequest | null;
+  /**
+   * Counts submissions, and is part of the results' cache key beside the request: pressing Search
+   * again on the same filters is asking again, not asking for what was answered last time. Never
+   * reset — a count that restarted could land on an entry cached under an earlier search's number.
+   */
+  searchId: number;
   committed: CommittedFilters | null;
 
   /**
@@ -74,13 +80,15 @@ const initial = () => ({
 
 export const useItemSearchState = create<ItemSearchState>((set) => ({
   variant: null,
+  searchId: 0,
   ...initial(),
   chooseVariant: (variant) => set({ ...initial(), variant }),
   setProperties: (properties) => set({ properties }),
   setGroups: (groups) => set({ groups }),
   setSort: (sort) => set({ sort }),
   setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
-  setSubmitted: (submitted) => set({ submitted }),
+  setSubmitted: (submitted) =>
+    set((state) => ({ submitted, searchId: state.searchId + 1 })),
   setCommitted: (committed) => set({ committed }),
   // The game stays: Reset clears the question, not which game it is asked of.
   reset: () => set(initial()),

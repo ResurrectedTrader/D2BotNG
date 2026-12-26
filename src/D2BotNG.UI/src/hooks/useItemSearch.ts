@@ -5,8 +5,11 @@
  * Unlike them it is NOT polled: a search is something the user asked for at a moment, and
  * re-running it underneath them would reshuffle the page they are reading. Refetching is theirs.
  *
- * The request is the cache key. That is safe because it is built fresh from the filter state and
- * carries no functions, and it means an unchanged search is free while any edit is a new entry.
+ * The request is the cache key, together with which press of Search sent it. The request alone is
+ * not enough: with nothing ever going stale, pressing Search again on unchanged filters found the
+ * old entry and answered from it, so items a bot had reported since never appeared however often
+ * the reader asked. The press count makes every Search a fresh question while a remount with the
+ * same press (a tab switch) still gets its pages back for free.
  * The OFFSET is deliberately not part of it: paging is the hook's business, not the caller's, and
  * an offset in the key would make every page its own cache entry and every scroll a new search.
  */
@@ -45,7 +48,11 @@ export function searchRejectionMessage(error: unknown): string | null {
  * `getNextPageParam` counts what has actually arrived rather than multiplying by the page size:
  * the last page is short, and the count is what the next offset means.
  */
-export function useItemSearch(request: SearchItemsRequest | null) {
+export function useItemSearch(
+  request: SearchItemsRequest | null,
+  /** Which submission this is; a new one asks the store again even for an identical request. */
+  searchId: number,
+) {
   // Serialised once per request rather than on every render: the whole filter set, item lists and
   // stat conditions included, walks the schema to become the key — and the page re-renders whenever
   // any profile reports a capture, not only when the search changes.
@@ -55,7 +62,7 @@ export function useItemSearch(request: SearchItemsRequest | null) {
   );
 
   return useInfiniteQuery({
-    queryKey: ["captures", "search", key],
+    queryKey: ["captures", "search", key, searchId],
     queryFn: ({ pageParam }) =>
       captureClient.searchItems({ ...request!, offset: pageParam }),
     initialPageParam: 0,
@@ -68,7 +75,8 @@ export function useItemSearch(request: SearchItemsRequest | null) {
         : undefined;
     },
     enabled: !!request,
-    // A capture changes only when a profile reports, and the user drives when to look again.
+    // A capture changes only when a profile reports, and the user drives when to look again —
+    // by pressing Search, which is a new `searchId` and so a new entry rather than a refetch here.
     refetchOnWindowFocus: false,
     staleTime: Infinity,
     // A rejected filter is not going to become valid by being retried. Anything else gets the
