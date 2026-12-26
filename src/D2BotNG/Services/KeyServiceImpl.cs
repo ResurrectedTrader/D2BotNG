@@ -112,6 +112,8 @@ public class KeyServiceImpl : KeyService.KeyServiceBase
             throw new RpcException(new Status(StatusCode.NotFound, $"KeyList '{lookupName}' not found"));
         }
 
+        KeyListRepository.CarryOverHolds(existing, keyList);
+
         if (request.HasOriginalName && request.OriginalName != keyList.Name)
         {
             await _keyListRepository.DeleteAsync(request.OriginalName);

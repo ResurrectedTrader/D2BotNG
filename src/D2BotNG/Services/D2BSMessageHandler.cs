@@ -296,8 +296,9 @@ public class D2BSMessageHandler : BackgroundService
                 break;
 
             case "CDKeyDisabled":
+                // Reported only, as in D2Bot#: holding a key is the user's decision.
                 if (ReportedKeyName(profile, args) is { } disabledKey)
-                    await HandleCDKeyDisabledAsync(profile, disabledKey);
+                    _messageService.AddMessage(profile.Name, $"Key disabled: {disabledKey}", MessageColor.ColorRed);
                 break;
 
             case "CDKeyRD":
@@ -367,8 +368,7 @@ public class D2BSMessageHandler : BackgroundService
     /// profile inside a single Stop All's shutdown grace.
     /// <para>
     /// Everything not listed still flows: the item log, item PNGs, console output, character
-    /// state, and CDKeyDisabled — a key Battle.net just disabled must still be held, or the next
-    /// profile to start picks it up. stopSchedule/startSchedule persist too and are deliberately
+    /// state, and the CD key reports. stopSchedule/startSchedule persist too and are deliberately
     /// NOT listed: they are a script's explicit one-shot decision and the sanctioned way for it
     /// to opt out, so honouring them matters more than the write, and they are rare.
     /// </para>
@@ -652,15 +652,6 @@ public class D2BSMessageHandler : BackgroundService
     {
         RunDetached("Restart", profileName,
             () => _profileEngine.RestartProfileAsync(profileName, rotateKey: rotateKey));
-    }
-
-    private async Task HandleCDKeyDisabledAsync(Profile profile, string keyName)
-    {
-        if (!string.IsNullOrEmpty(profile.KeyList))
-        {
-            await _keyListRepository.HoldKeyAsync(profile.KeyList, keyName);
-        }
-        _messageService.AddMessage(profile.Name, $"Key disabled: {keyName}", MessageColor.ColorRed);
     }
 
     /// <summary>Counts a realm down against the key (shown as "RD: n" on the Keys page).</summary>

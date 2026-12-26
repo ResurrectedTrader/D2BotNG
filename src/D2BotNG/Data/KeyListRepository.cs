@@ -65,16 +65,17 @@ public class KeyListRepository : FileRepository<KeyList, KeyListCollection>, IHa
             return true;
         });
 
-    public async Task HoldKeyAsync(string keyListName, string keyName)
+    /// <summary>
+    /// Keeps the holds of an edited list. The editor sends keys as text, which has no place for
+    /// a hold, so every save would otherwise release them all. Matched by name, as in D2Bot#.
+    /// </summary>
+    internal static void CarryOverHolds(KeyList existing, KeyList updated)
     {
-        var all = await GetAllAsync();
-        var keyList = all.FirstOrDefault(k => GetKey(k) == keyListName);
-        if (keyList == null) return;
-
-        var key = keyList.Keys.FirstOrDefault(k => k.Name == keyName);
-        if (key != null)
+        var held = existing.Keys.Where(k => k.Held).Select(k => k.Name).ToHashSet();
+        foreach (var key in updated.Keys)
         {
-            key.Held = true;
+            if (held.Contains(key.Name))
+                key.Held = true;
         }
     }
 
