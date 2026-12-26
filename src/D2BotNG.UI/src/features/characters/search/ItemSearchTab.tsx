@@ -210,6 +210,10 @@ export function ItemSearchTab({
   // count read "No matches" and the list was replaced by the "nothing matched" panel for the length
   // of every search — a statement about the results made before any had arrived.
   const answered = data !== undefined;
+  // An error with pages already in hand is a failed "load more", not a failed search: the rows
+  // shown are still the answer, and only the next slice is missing. Said beneath them, with a way
+  // to ask again, rather than in place of them.
+  const moreFailed = !!error && answered;
 
   /**
    * Fetches the next slice when the end of the list comes into view.
@@ -221,7 +225,9 @@ export function ItemSearchTab({
   const sentinelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel || !hasNextPage) return;
+    // Not while a slice has just failed: the sentinel is still in view, so the observer would ask
+    // again the moment it was rebuilt, and go on asking for as long as the failure lasted.
+    if (!sentinel || !hasNextPage || moreFailed) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -233,7 +239,13 @@ export function ItemSearchTab({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage, matches.length]);
+  }, [
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    matches.length,
+    moreFailed,
+  ]);
 
   return (
     // A D2R search is drawn in D2R's art, as a D2R character's view is — its items are D2R items.
@@ -338,7 +350,7 @@ export function ItemSearchTab({
           </CardContent>
         </Card>
 
-        {rejection && (
+        {rejection && !moreFailed && (
           <Card>
             <CardContent>
               {/* The store refuses a filter it cannot answer literally rather than repairing it,
@@ -349,7 +361,7 @@ export function ItemSearchTab({
           </Card>
         )}
 
-        {error && !rejection && (
+        {error && !rejection && !moreFailed && (
           <Card>
             <CardContent>
               <p className="text-sm text-red-400">
@@ -359,7 +371,7 @@ export function ItemSearchTab({
           </Card>
         )}
 
-        {submitted && !error && (
+        {submitted && (!error || moreFailed) && (
           <Card>
             <CardContent className="space-y-3">
               <div className="flex items-center justify-between gap-3">
@@ -411,7 +423,21 @@ export function ItemSearchTab({
                     rows it follows, and given a margin so the fetch starts a screen early and the
                     reader meets rows rather than a spinner. */}
                   <div ref={sentinelRef} className="h-px" />
-                  {hasNextPage && (
+                  {hasNextPage && moreFailed && !isFetchingNextPage && (
+                    <p className="py-2 text-center text-xs text-red-400">
+                      {`Loading more failed: ${
+                        error instanceof Error ? error.message : "unknown error"
+                      } `}
+                      <button
+                        type="button"
+                        onClick={() => void fetchNextPage()}
+                        className="ml-1 text-zinc-400 underline decoration-dotted hover:text-zinc-200"
+                      >
+                        Try again
+                      </button>
+                    </p>
+                  )}
+                  {hasNextPage && (!moreFailed || isFetchingNextPage) && (
                     <p className="py-2 text-center text-xs text-zinc-500">
                       {isFetchingNextPage
                         ? "Loading more…"
