@@ -14,6 +14,7 @@ using D2BotNG.Services;
 using D2BotNG.Services.Analytics;
 using D2BotNG.UI;
 using D2BotNG.Windows;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
@@ -76,7 +77,7 @@ internal static class Program
             builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.Zero);
 
             builder.Services.AddSingleton(handoffContext);
-            ConfigureServices(builder.Services);
+            ConfigureServices(builder.Services, devUi);
 
             var app = builder.Build();
 
@@ -365,7 +366,7 @@ internal static class Program
         throw new TimeoutException($"Predecessor did not release {host}:{port} within {timeout.TotalSeconds}s");
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    private static void ConfigureServices(IServiceCollection services, bool devUi)
     {
         // Add gRPC services with auth interceptor
         services.AddGrpc(options =>
@@ -468,23 +469,29 @@ internal static class Program
         services.AddHostedService(sp => sp.GetRequiredService<DiscordService>());
         services.AddHostedService(sp => sp.GetRequiredService<GameActionScheduler>());
 
-        // CORS for development
-        services.AddCors(options =>
-        {
-            options.AddDefaultPolicy(policy =>
-            {
-                policy.AllowAnyOrigin()
-                      .AllowAnyMethod()
-                      .AllowAnyHeader()
-                      .WithExposedHeaders("Grpc-Status", "Grpc-Message", "Grpc-Encoding", "Grpc-Accept-Encoding");
-            });
-        });
+        // CORS: the legacy API is open to any origin, gRPC only to the Vite dev server under
+        // --dev-ui. See CrossOrigin.
+        services.AddCors();
+        services.AddSingleton<ICorsPolicyProvider>(new CrossOrigin.PolicyProvider(devUi));
     }
 
     private static void ConfigureApp(WebApplication app, bool devUi = false)
     {
         // Use CORS
         app.UseCors();
+
+        // Refuse gRPC from pages on other origins outright: CORS only stops the browser reading
+        // a response, and the call itself would already have run. See CrossOrigin.
+        app.Use(async (context, next) =>
+        {
+            if (CrossOrigin.IsRefusedGrpcRequest(context.Request, devUi))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
+
+            await next(context);
+        });
 
         // Legacy D2Bot# API compatibility middleware (before gRPC-Web
         // so it sees the raw request body before the gRPC-Web stream wrapping)
