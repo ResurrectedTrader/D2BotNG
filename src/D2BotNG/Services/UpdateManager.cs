@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 using D2BotNG.Core.Protos;
 using D2BotNG.Engine.Handoff;
@@ -40,6 +41,9 @@ public class UpdateManager
     private readonly string _buildVariant;
 
     private readonly UpdateStatus _currentStatus; // Mutated in place.
+    // The release asset's digest as GitHub publishes it ("sha256:<hex>"), for the download in
+    // _currentStatus; empty when the release has none. Guarded by _statusLock alongside it.
+    private string _downloadDigest = "";
     private readonly Lock _statusLock = new();
     // Serializes CheckForUpdateAsync. The 6h background tick and a manual
     // gRPC CheckForUpdate could otherwise interleave, both observe
@@ -175,6 +179,7 @@ public class UpdateManager
                 s.ReleaseNotes = release.Body ?? "";
                 s.DownloadUrl = asset?.BrowserDownloadUrl ?? "";
                 s.DownloadSize = asset?.Size ?? 0;
+                _downloadDigest = asset?.Digest ?? "";
                 s.State = updateAvailable ? UpdateState.UpdateAvailable : UpdateState.UpToDate;
             });
 
@@ -257,7 +262,13 @@ public class UpdateManager
 
     public async Task StartUpdateAsync(CancellationToken cancellationToken = default)
     {
-        var status = GetStatus();
+        UpdateStatus status;
+        string expectedDigest;
+        lock (_statusLock)
+        {
+            status = _currentStatus.Clone();
+            expectedDigest = _downloadDigest;
+        }
 
         if (!status.UpdateAvailable || string.IsNullOrEmpty(status.DownloadUrl))
         {
@@ -286,12 +297,13 @@ public class UpdateManager
             _logger.LogInformation("Downloading update from {Url} to {Path}", status.DownloadUrl, stagingPath);
 
             // Download to a sidecar file in the install directory, with progress reporting.
+            var downloadedBytes = 0L;
+            using var sha256 = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             using (var response = await _httpClient.GetAsync(status.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
             {
                 response.EnsureSuccessStatusCode();
 
                 var totalBytes = response.Content.Headers.ContentLength ?? status.DownloadSize;
-                var downloadedBytes = 0L;
 
                 await using var contentStream = await response.Content.ReadAsStreamAsync(cancellationToken);
                 await using var fileStream = new FileStream(stagingPath, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
@@ -301,6 +313,7 @@ public class UpdateManager
                 while ((bytesRead = await contentStream.ReadAsync(buffer, cancellationToken)) > 0)
                 {
                     await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), cancellationToken);
+                    sha256.AppendData(buffer, 0, bytesRead);
                     downloadedBytes += bytesRead;
 
                     if (totalBytes > 0)
@@ -313,6 +326,14 @@ public class UpdateManager
                 // Force to physical disk before the swap below: a crash in between could
                 // otherwise leave a correctly-sized but zero-filled exe in place.
                 fileStream.Flush(flushToDisk: true);
+            }
+
+            // A truncated or altered download must never replace the running exe: it is what the
+            // handoff launches next, and every start after that.
+            if (CheckDownload(downloadedBytes, sha256.GetHashAndReset(), status.DownloadSize, expectedDigest) is { } problem)
+            {
+                File.Delete(stagingPath);
+                throw new InvalidDataException($"Downloaded update is not the published release: {problem}");
             }
 
             _logger.LogInformation("Download complete: {Path}", stagingPath);
@@ -340,6 +361,32 @@ public class UpdateManager
                 s.ErrorMessage = ex.Message;
             });
         }
+    }
+
+    /// <summary>
+    /// Compares a download with the size and digest GitHub publishes for the release asset.
+    /// Either may be missing — the digest is absent from releases published before GitHub added
+    /// it — and a missing one is not checked. A digest in an algorithm other than SHA-256 cannot be
+    /// checked either, and is let through rather than refusing every update.
+    /// </summary>
+    /// <returns>Why the download does not match, or null when it does.</returns>
+    internal static string? CheckDownload(long actualSize, byte[] actualSha256, long expectedSize, string? expectedDigest)
+    {
+        if (expectedSize > 0 && actualSize != expectedSize)
+            return $"{actualSize} bytes, expected {expectedSize}";
+
+        const string sha256Prefix = "sha256:";
+        if (string.IsNullOrEmpty(expectedDigest)
+            || !expectedDigest.StartsWith(sha256Prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var actual = Convert.ToHexString(actualSha256);
+        var expected = expectedDigest[sha256Prefix.Length..];
+        return string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : $"SHA-256 {actual.ToLowerInvariant()}, expected {expected}";
     }
 
     private async Task NotifyUpdateBecameAvailableAsync(string latestVersion)
@@ -404,5 +451,9 @@ public class UpdateManager
 
         [JsonPropertyName("size")]
         public long Size { get; set; }
+
+        /// <summary>"sha256:&lt;hex&gt;"; absent from releases published before GitHub added it.</summary>
+        [JsonPropertyName("digest")]
+        public string? Digest { get; set; }
     }
 }
