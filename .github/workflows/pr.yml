@@ -86,6 +86,26 @@ jobs:
         shell: bash
         run: dotnet test tests/D2BotNG.Tests/D2BotNG.Tests.csproj -c Release -p:SkipUIBuild=true
 
+  test-ts:
+    name: Test TS
+    needs: changes
+    if: needs.changes.outputs.ts == 'true'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/D2BotNG.UI/package-lock.json
+      - run: npm ci
+        working-directory: src/D2BotNG.UI
+      # The generated protobuf types are not in the repo, and the tests import them.
+      - run: npm run generate-grpc
+        working-directory: src/D2BotNG.UI
+      - run: npm test
+        working-directory: src/D2BotNG.UI
+
   format-ts:
     name: Format TS
     needs: changes
