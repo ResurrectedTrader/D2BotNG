@@ -31,6 +31,7 @@ public class ProfileEngine
     // _startupSemaphore (if set), wait _startupDelayMs (with a 1Hz countdown),
     // then launch. Both are mutated from the SettingsChanged callback.
     private SemaphoreSlim? _startupSemaphore;
+    private int _startupConcurrency;
     private volatile int _startupDelayMs;
 
     /// <summary>
@@ -80,9 +81,24 @@ public class ProfileEngine
         // without the engine holding the settings repository.
         _analyticsDisabled = settings.AnalyticsDisabled;
 
-        // Replace the semaphore; in-flight starts already hold a reference to the previous
-        // instance and will release it correctly. New starts use the fresh one.
-        _startupSemaphore = concurrency > 0 ? new SemaphoreSlim(concurrency, concurrency) : null;
+        _startupSemaphore = NextStartupSemaphore(_startupSemaphore, _startupConcurrency, concurrency);
+        _startupConcurrency = concurrency;
+    }
+
+    /// <summary>
+    /// The semaphore that paces starts after a settings save. Kept as is unless the limit itself
+    /// changed: settings are saved for many unrelated reasons — the main window saves its
+    /// geometry at the end of every move and resize — and a fresh semaphore forgets every start
+    /// already holding a slot, so each of those saves let a whole new batch of games launch.
+    /// </summary>
+    /// <remarks>
+    /// When the limit does change, starts already holding a slot of the old semaphore release it
+    /// there, and new starts queue on the fresh one.
+    /// </remarks>
+    internal static SemaphoreSlim? NextStartupSemaphore(SemaphoreSlim? current, int currentLimit, int newLimit)
+    {
+        if (newLimit == currentLimit) return current;
+        return newLimit > 0 ? new SemaphoreSlim(newLimit, newLimit) : null;
     }
 
     private Task RunProfileBackgroundAsync(ProfileInstance instance)
