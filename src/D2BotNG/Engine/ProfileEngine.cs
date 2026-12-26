@@ -1589,7 +1589,7 @@ public class ProfileEngine
         await BroadcastFrameworksSnapshotAsync();
     }
 
-    private async Task RehydrateAsync(IEnumerable<HandoffProfile> profiles, Dictionary<int, Process> running)
+    internal async Task RehydrateAsync(IEnumerable<HandoffProfile> profiles, Dictionary<int, Process> running)
     {
         foreach (var snapshot in profiles)
         {
@@ -1670,9 +1670,33 @@ public class ProfileEngine
             {
                 _ = ResumeMonitoringBackgroundAsync(instance);
             }
+            else if (snapshot.State == RunState.Stopping)
+            {
+                // The predecessor was part way through stopping it, and nothing here would ever
+                // finish that: Stopping only leads to Stopped, and only the stop that set it moves
+                // it on. Left alone the profile could not be started or stopped again, and kept
+                // its key until the manager was restarted.
+                _ = FinishStopBackgroundAsync(instance);
+            }
 
             await NotifyProfileStateChangedAsync(snapshot.ProfileName);
         }
+    }
+
+    private Task FinishStopBackgroundAsync(ProfileInstance instance)
+    {
+        return Task.Run(async () =>
+        {
+            try
+            {
+                // Forced, since the profile is already Stopping and the transition into it fails.
+                await StopProfileAsync(instance.ProfileName, force: true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error finishing the stop of adopted profile {ProfileName}", instance.ProfileName);
+            }
+        });
     }
 
     private Task ResumeMonitoringBackgroundAsync(ProfileInstance instance)
