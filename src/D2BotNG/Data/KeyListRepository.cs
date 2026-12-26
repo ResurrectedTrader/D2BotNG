@@ -21,6 +21,13 @@ public class KeyListRepository : FileRepository<KeyList, KeyListCollection>, IHa
         return list;
     }
 
+    /// <summary>The rotation carries on where it was rather than restarting at the first key.</summary>
+    protected override void OnRenamed(string oldKey, string newKey)
+    {
+        if (oldKey != newKey && _currentIndex.Remove(oldKey, out var cursor))
+            _currentIndex[newKey] = cursor;
+    }
+
     public async Task<CDKey?> GetNextAvailableKeyAsync(string keyListName, IReadOnlySet<string> usedKeyNames)
     {
         var keyList = await GetByKeyAsync(keyListName);

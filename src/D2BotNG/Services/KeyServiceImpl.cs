@@ -1,6 +1,7 @@
 using D2BotNG.Core.Protos;
 using D2BotNG.Data;
 using D2BotNG.Engine;
+using D2BotNG.Utilities;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 
@@ -114,8 +115,15 @@ public class KeyServiceImpl : KeyService.KeyServiceBase
 
         if (request.HasOriginalName && request.OriginalName != keyList.Name)
         {
-            await _keyListRepository.DeleteAsync(request.OriginalName);
-            await _keyListRepository.CreateAsync(keyList);
+            try
+            {
+                await _keyListRepository.RenameAsync(request.OriginalName, keyList);
+            }
+            catch (InvalidOperationException)
+            {
+                throw RpcExceptions.AlreadyExists("KeyList", keyList.Name);
+            }
+
             await PropagateKeyListChangeAsync(request.OriginalName, keyList.Name);
         }
         else

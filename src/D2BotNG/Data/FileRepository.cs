@@ -394,6 +394,47 @@ public abstract class FileRepository<TItem, TList> : IDisposable
         }
     }
 
+    /// <summary>
+    /// Replaces the entity stored under <paramref name="oldKey" /> with <paramref name="entity" />,
+    /// whose key may differ, in place and in one save. A delete followed by a create would move it
+    /// to the end of the list, and lose it altogether if the create then failed.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">Nothing is stored under <paramref name="oldKey" />.</exception>
+    /// <exception cref="InvalidOperationException">The new key belongs to another entity.</exception>
+    public async Task<TItem> RenameAsync(string oldKey, TItem entity)
+    {
+        await EnsureLoadedAsync();
+
+        var newKey = GetKey(entity);
+        await Lock.WaitAsync();
+        try
+        {
+            var index = _data.FindIndex(e => GetKey(e) == oldKey);
+            if (index < 0)
+                throw new KeyNotFoundException($"{typeof(TItem).Name} '{oldKey}' not found");
+
+            if (newKey != oldKey && _data.Exists(e => GetKey(e) == newKey))
+                throw new InvalidOperationException($"{typeof(TItem).Name} '{newKey}' already exists");
+
+            _data[index] = entity;
+            OnRenamed(oldKey, newKey);
+            await SaveAsync();
+            return entity;
+        }
+        finally
+        {
+            Lock.Release();
+        }
+    }
+
+    /// <summary>
+    /// Moves any state a repository keeps by key across a <see cref="RenameAsync" />. Called under
+    /// <see cref="Lock" />.
+    /// </summary>
+    protected virtual void OnRenamed(string oldKey, string newKey)
+    {
+    }
+
     public async Task DeleteAsync(string key)
     {
         await EnsureLoadedAsync();
