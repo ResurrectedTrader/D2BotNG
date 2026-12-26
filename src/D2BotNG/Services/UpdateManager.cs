@@ -320,12 +320,7 @@ public class UpdateManager
             UpdateStatusAndBroadcast(s => s.State = UpdateState.ReadyToInstall);
             UpdateStatusAndBroadcast(s => s.State = UpdateState.Installing);
 
-            // Windows lets us *rename* a running exe even though we can't overwrite
-            // it. Move the running exe out of the way, then drop the freshly-
-            // downloaded one into the original path so handoff can spawn it.
-            if (File.Exists(oldPath)) File.Delete(oldPath);
-            File.Move(currentExe, oldPath);
-            File.Move(stagingPath, currentExe);
+            SwapInStagedExe(currentExe, stagingPath, oldPath);
 
             _logger.LogInformation("Triggering handoff to newly-installed exe at {Path}", currentExe);
             var handoffManager = _serviceProvider.GetRequiredService<HandoffManager>();
@@ -339,6 +334,38 @@ public class UpdateManager
                 s.State = UpdateState.Error;
                 s.ErrorMessage = ex.Message;
             });
+        }
+    }
+
+    /// <summary>
+    /// Puts the downloaded exe at the running exe's path. Windows lets us *rename* a running exe
+    /// even though we can't overwrite it, so the running one is moved aside to
+    /// <paramref name="oldPath" /> first. If the downloaded one then cannot be moved in, the
+    /// running one is moved back: otherwise the install would be left with no exe at its own path,
+    /// and nothing would start the next time.
+    /// </summary>
+    internal static void SwapInStagedExe(string currentExe, string stagingPath, string oldPath)
+    {
+        if (File.Exists(oldPath)) File.Delete(oldPath);
+        File.Move(currentExe, oldPath);
+
+        try
+        {
+            File.Move(stagingPath, currentExe);
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                File.Move(oldPath, currentExe);
+            }
+            catch (Exception restoreEx)
+            {
+                throw new AggregateException(
+                    $"Could not install the update, nor move {oldPath} back to {currentExe}", ex, restoreEx);
+            }
+
+            throw;
         }
     }
 
