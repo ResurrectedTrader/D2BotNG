@@ -58,8 +58,15 @@ public class ProfileServiceImpl : ProfileService.ProfileServiceBase
         // Handle rename
         if (request.HasOriginalName && request.OriginalName != profile.Name)
         {
-            await _profileRepository.DeleteAsync(request.OriginalName);
-            await _profileRepository.CreateAsync(profile);
+            try
+            {
+                await _profileRepository.RenameAsync(request.OriginalName, profile);
+            }
+            catch (InvalidOperationException)
+            {
+                throw RpcExceptions.AlreadyExists("Profile", profile.Name);
+            }
+
             _profileEngine.RenameProfile(request.OriginalName, profile.Name);
             // Captures are keyed by profile too; a delete, by contrast, leaves them in place.
             _captureEngine.RenameProfile(request.OriginalName, profile.Name);

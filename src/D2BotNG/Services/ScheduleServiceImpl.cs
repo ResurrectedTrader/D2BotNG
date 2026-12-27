@@ -78,8 +78,15 @@ public class ScheduleServiceImpl : ScheduleService.ScheduleServiceBase
 
         if (request.HasOriginalName && request.OriginalName != schedule.Name)
         {
-            await _scheduleRepository.DeleteAsync(request.OriginalName);
-            await _scheduleRepository.CreateAsync(schedule);
+            try
+            {
+                await _scheduleRepository.RenameAsync(request.OriginalName, schedule);
+            }
+            catch (InvalidOperationException)
+            {
+                throw RpcExceptions.AlreadyExists("Schedule", schedule.Name);
+            }
+
             await PropagateScheduleChangeAsync(request.OriginalName, schedule.Name);
         }
         else
