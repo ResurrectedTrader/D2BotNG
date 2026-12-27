@@ -169,13 +169,23 @@ public class ProfileInstance : IDisposable
         LastHeartbeat = lastHeartbeat;
     }
 
-    public async Task SetErrorAsync(string error)
+    /// <summary>
+    /// Moves a starting or running profile to Error with the given status. Returns false, and
+    /// changes nothing, from any other state — in particular while it is being stopped or is
+    /// already stopped, where a failure is the stop taking effect rather than a fault, and an
+    /// Error would have crash recovery bill and restart a profile the user stopped.
+    /// </summary>
+    public async Task<bool> SetErrorAsync(string error)
     {
         await _stateLock.WaitAsync();
         try
         {
+            if (!IsValidTransition(State, RunState.Error))
+                return false;
+
             State = RunState.Error;
             Status = error;
+            return true;
         }
         finally
         {

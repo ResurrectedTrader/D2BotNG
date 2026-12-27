@@ -1016,18 +1016,17 @@ public class ProfileEngine
             // Clean up handle mapping
             UnregisterHandles(instance);
 
-            // Someone may have stopped the profile while we were killing its game — the terminate
-            // above can hold this for the full WM_CLOSE grace. SetErrorAsync assigns State
-            // directly, bypassing IsValidTransition, so without this it would drag a completed
-            // stop back out of Stopped and HandleCrashAsync would bill the user a crash for it.
-            // Mirrors the guard in KillUnresponsiveAndRecoverAsync.
-            if (instance.State == RunState.Stopped)
+            // Someone may have stopped the profile meanwhile — the terminate above can hold this
+            // for the full WM_CLOSE grace, and a stop's own kill is often what made the run fail.
+            // SetErrorAsync refuses unless the profile is Starting or Running, so a stop in
+            // progress or completed is not dragged into Error and billed as a crash by
+            // HandleCrashAsync. Mirrors KillUnresponsiveAndRecoverAsync.
+            if (!await instance.SetErrorAsync(ex.Message))
             {
                 _logger.LogDebug("Profile {Name} was stopped while its failed run was cleaned up", profileName);
                 return;
             }
 
-            await instance.SetErrorAsync(ex.Message);
             await NotifyProfileStateChangedAsync(profileName);
 
             // Handle crash recovery
@@ -1130,12 +1129,13 @@ public class ProfileEngine
 
                 UnregisterHandles(instance);
 
-                if (instance.State == RunState.Running)
+                // Process exited while intended to be running — treat as crash. SetErrorAsync
+                // refuses if a stop got in after the state check, which is then the stop's exit.
+                if (instance.State == RunState.Running
+                    && await instance.SetErrorAsync("Process exited unexpectedly"))
                 {
-                    // Process exited while intended to be running — treat as crash
                     _logger.LogWarning("Profile {Name} exited unexpectedly, treating as crash",
                         instance.ProfileName);
-                    await instance.SetErrorAsync("Process exited unexpectedly");
                     await NotifyProfileStateChangedAsync(instance.ProfileName);
                     await HandleCrashAsync(instance, cancellationToken);
                 }
@@ -1326,17 +1326,16 @@ public class ProfileEngine
         // discard that.
         UnregisterHandles(instance);
 
-        // Someone else may have finished stopping this profile while we were killing it. Bail
-        // rather than call SetErrorAsync, which assigns State directly and would otherwise drag
-        // a completed stop back out of Stopped into Error with nothing left to restart it.
-        if (instance.State == RunState.Stopped)
+        // Someone else may have stopped this profile while we were killing it. SetErrorAsync
+        // refuses unless it is still Running, so a stop in progress or completed is not dragged
+        // into Error and recovered as a crash.
+        if (!await instance.SetErrorAsync(reason))
         {
             _logger.LogDebug("Profile {Name} was stopped while being killed; skipping crash recovery",
                 instance.ProfileName);
             return;
         }
 
-        await instance.SetErrorAsync(reason);
         await NotifyProfileStateChangedAsync(instance.ProfileName);
         await HandleCrashAsync(instance, cancellationToken);
     }
