@@ -46,6 +46,9 @@ public class ProfileEngine
     /// </summary>
     private volatile bool _analyticsDisabled;
 
+    /// <summary>Held while a key is chosen and recorded; see <see cref="AssignKeyAsync"/>.</summary>
+    private readonly SemaphoreSlim _keyLock = new(1, 1);
+
     public ProfileEngine(
         ILogger<ProfileEngine> logger,
         ProfileRepository profileRepository,
@@ -500,15 +503,9 @@ public class ProfileEngine
         if (profile == null || string.IsNullOrEmpty(profile.KeyList))
             return false;
 
-        // Clear current key first (frees it in runtime state)
-        instance.KeyName = null;
-
-        // Get next available key
-        var key = await AcquireKeyAsync(profile.KeyList);
-        if (key == null)
+        if (await AssignKeyAsync(instance, profile.KeyList, keepCurrent: false) == null)
             return false;
 
-        instance.KeyName = key.Name;
         await NotifyProfileStateChangedAsync(profileName);
         await BroadcastKeyListsSnapshotAsync();
 
@@ -553,21 +550,58 @@ public class ProfileEngine
             return false;
         }
 
-        // Clear current key first (frees it in runtime state)
-        instance.KeyName = null;
-
-        // Get next available key
-        var usedKeys = await GetUsedKeyNamesAsync(profile.KeyList);
-        var key = await _keyListRepository.GetNextAvailableKeyAsync(profile.KeyList, usedKeys);
-        if (key == null)
+        if (await AssignKeyAsync(instance, profile.KeyList, keepCurrent: false) == null)
         {
             return false;
         }
 
-        instance.KeyName = key.Name;
         await NotifyProfileStateChangedAsync(profileName);
 
         return true;
+    }
+
+    /// <summary>
+    /// Gives a profile a key from its list and records it, as one step under
+    /// <see cref="_keyLock"/>. Working out which keys are taken, picking one and recording it
+    /// used to be separate steps, so profiles starting or rotating together could all see the
+    /// same key as free and launch on it.
+    /// </summary>
+    /// <param name="instance">The profile being given a key.</param>
+    /// <param name="keyListName">The profile's key list.</param>
+    /// <param name="keepCurrent">
+    /// Keep the profile's current key if it is still in the list and not held (a restart after a
+    /// crash). Otherwise the current key is released first and the next free one taken (a
+    /// rotation), and if none is free the profile is left without one.
+    /// </param>
+    /// <returns>The key now recorded for the profile, or null if none was available.</returns>
+    private async Task<CDKey?> AssignKeyAsync(ProfileInstance instance, string keyListName, bool keepCurrent)
+    {
+        await _keyLock.WaitAsync();
+        try
+        {
+            CDKey? key = null;
+            if (!keepCurrent)
+            {
+                instance.KeyName = null;
+            }
+            else if (!string.IsNullOrEmpty(instance.KeyName))
+            {
+                var keyList = await _keyListRepository.GetByKeyAsync(keyListName);
+                key = keyList?.Keys.FirstOrDefault(k => k.Name == instance.KeyName && !k.Held);
+            }
+
+            key ??= await AcquireKeyAsync(keyListName);
+            if (key != null)
+            {
+                instance.KeyName = key.Name;
+            }
+
+            return key;
+        }
+        finally
+        {
+            _keyLock.Release();
+        }
     }
 
     private async Task<CDKey?> AcquireKeyAsync(string keyListName)
@@ -849,13 +883,7 @@ public class ProfileEngine
                 // Reuse the previously-assigned key if still valid (e.g. restart
                 // after a crash without rotation). Skip if the key was Held in
                 // the meantime — fall through to rotate to a fresh one.
-                if (!string.IsNullOrEmpty(instance.KeyName))
-                {
-                    var keyList = await _keyListRepository.GetByKeyAsync(profile.KeyList);
-                    acquiredKey = keyList?.Keys.FirstOrDefault(k => k.Name == instance.KeyName && !k.Held);
-                }
-
-                acquiredKey ??= await AcquireKeyAsync(profile.KeyList);
+                acquiredKey = await AssignKeyAsync(instance, profile.KeyList, keepCurrent: true);
                 if (acquiredKey == null)
                 {
                     await instance.SetErrorAsync("No available keys");
@@ -863,7 +891,6 @@ public class ProfileEngine
                     return;
                 }
 
-                instance.KeyName = acquiredKey.Name;
                 await BroadcastKeyListsSnapshotAsync();
             }
 
