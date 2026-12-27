@@ -82,6 +82,7 @@ export function ItemSearchTab({
     setFiltersOpen,
     submitted,
     setSubmitted,
+    searchId,
     committed,
     setCommitted,
     reset,
@@ -133,7 +134,7 @@ export function ItemSearchTab({
     hasNextPage,
     fetchNextPage,
     error,
-  } = useItemSearch(submitted);
+  } = useItemSearch(submitted, searchId);
   const rejection = searchRejectionMessage(error);
 
   /**
