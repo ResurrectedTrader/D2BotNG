@@ -406,8 +406,8 @@ public class D2BSMessageHandler : BackgroundService
     {
         if (args.Length < 2) return false;
         var instance = _profileEngine.GetInstance(profile.Name);
-        if (instance?.Process == null) return false;
-        var hwnd = instance.Process.GameWindow;
+        if (instance == null) return false;
+        var hwnd = instance.LiveGameWindow();
         if (hwnd == 0) return false;
         if (!uint.TryParse(args[0], out var msgId)) return false;
         if (!int.TryParse(args[1], out var wParam)) return false;

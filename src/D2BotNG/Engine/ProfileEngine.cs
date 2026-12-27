@@ -407,8 +407,8 @@ public class ProfileEngine
 
     public async Task ShowWindowAsync(string profileName)
     {
-        if (!_instances.TryGetValue(profileName, out var instance) || instance.Process == null) return;
-        var hwnd = instance.Process.GameWindow;
+        if (!_instances.TryGetValue(profileName, out var instance)) return;
+        var hwnd = instance.LiveGameWindow();
         if (hwnd == 0) return;
 
         var profile = await _profileRepository.GetByKeyAsync(profileName);
@@ -423,8 +423,8 @@ public class ProfileEngine
 
     public async Task HideWindowAsync(string profileName)
     {
-        if (!_instances.TryGetValue(profileName, out var instance) || instance.Process == null) return;
-        var hwnd = instance.Process.GameWindow;
+        if (!_instances.TryGetValue(profileName, out var instance)) return;
+        var hwnd = instance.LiveGameWindow();
         if (hwnd == 0) return;
         _processManager.HideWindow(hwnd);
         await NotifyProfileStateChangedAsync(profileName);
