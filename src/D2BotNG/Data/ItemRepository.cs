@@ -20,7 +20,7 @@ public class ItemRepository : IDisposable
     private readonly FrameworkRepository _frameworkRepository;
     private readonly ILogger<ItemRepository> _logger;
     private readonly EventBroadcaster _eventBroadcaster;
-    private readonly ConcurrentDictionary<string, CharacterEntity> _entities = new();
+    private volatile ConcurrentDictionary<string, CharacterEntity> _entities = new();
     private readonly SemaphoreSlim _loadLock = new(1, 1);
     private readonly List<FileSystemWatcher> _watchers = [];
     private volatile string[] _mulesDirs = [];
@@ -363,7 +363,9 @@ public class ItemRepository : IDisposable
 
     private async Task LoadAllEntitiesLockedAsync()
     {
-        _entities.Clear();
+        // Built aside and swapped in whole: readers take no lock, so clearing the live set
+        // and refilling it file by file showed them no items, or some, until the load ended.
+        var entities = new ConcurrentDictionary<string, CharacterEntity>();
 
         foreach (var mulesDir in _mulesDirs)
         {
@@ -376,16 +378,18 @@ public class ItemRepository : IDisposable
             var files = Directory.GetFiles(mulesDir, "*.txt", SearchOption.AllDirectories);
             foreach (var file in files)
             {
-                await LoadEntityFromFileAsync(mulesDir, file);
+                await LoadEntityFromFileAsync(entities, mulesDir, file);
             }
         }
 
+        _entities = entities;
+
         _logger.LogInformation(
             "Loaded {Count} entities with items from {DirCount} mules director(ies)",
-            _entities.Count, _mulesDirs.Length);
+            entities.Count, _mulesDirs.Length);
     }
 
-    private async Task LoadEntityFromFileAsync(string mulesDir, string filePath)
+    private async Task LoadEntityFromFileAsync(ConcurrentDictionary<string, CharacterEntity> entities, string mulesDir, string filePath)
     {
         try
         {
@@ -410,7 +414,7 @@ public class ItemRepository : IDisposable
                 Items = items
             };
 
-            _entities[entityPath] = entity;
+            entities[entityPath] = entity;
         }
         catch (Exception ex)
         {
