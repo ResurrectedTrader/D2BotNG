@@ -105,8 +105,11 @@ export function ProfileDetailPage() {
         </div>
       </div>
 
-      {/* Profile Form */}
+      {/* Profile Form. Keyed by what is being edited: the form merges later
+          changes to one profile into its edits, so another profile needs a
+          fresh form rather than a merge. */}
       <ProfileForm
+        key={isNewProfile ? `new:${cloneSource ?? ""}` : decodedName}
         profile={profile}
         initialValues={cloneInitialValues}
         onSubmit={handleSubmit}
