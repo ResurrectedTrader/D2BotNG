@@ -459,6 +459,7 @@ internal static class Program
         // ApplicationStarted (see D2BSMessageHandler.IngestCharacterStatesAsync).
         services.AddHostedService<D2BSMessageHandler>();
         services.AddHostedService<EngineHostedService>();
+        services.AddHostedService<DataFileWatcher>();
         services.AddHostedService<ErrorDialogWatcher>();
         services.AddHostedService<UpdateCheckBackgroundService>();
         services.AddHostedService<GameDirectoryCleanupService>();
