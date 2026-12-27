@@ -42,6 +42,7 @@ src/
       generated/         # Auto-generated protobuf types (buf generate)
 tests/
   D2BotNG.Tests/         # xUnit; contract/invariant tests (see Notes)
+                         # UI tests sit beside the code as src/D2BotNG.UI/src/**/*.test.ts(x)
 Resources/               # DC6 sprites, palettes (pal.dat)
 docs/plans/              # Design docs and implementation plans
 reference/               # Reference D2Bot implementation for parity
@@ -66,6 +67,7 @@ npm install
 npm run dev                        # Vite dev server on port 4200
 npm run build                      # Production build to ../D2BotNG/wwwroot
 npm run lint                       # ESLint
+npm test                           # Vitest (needs the generated protobuf types)
 npm run format                     # Prettier
 npm run generate-grpc              # Regenerate protobuf types from protos/
 
@@ -286,12 +288,12 @@ Item/mule data lives in each framework's `<d2bs_path>/kolbot/mules/` (*.txt file
   `dotnet format D2BotNG.sln --verify-no-changes`, `dotnet test tests/D2BotNG.Tests/D2BotNG.Tests.csproj -p:SkipUIBuild=true`, plus the UI checks below when TS changed. CI's SDK (`10.x`, the newest) can be stricter than a local one, so a clean local run is necessary but not proof: in particular **never put a comment inside an argument list** — CI's formatter rewrites the line break after it (`WHITESPACE` error) even when a local `dotnet format` passes. Put the comment above the statement instead. A running `D2BotNG.exe` locks `bin/`, so stop it (or build to a temp `-o`) before running these
 - **If no UI changes were made**, skip the UI build for faster iteration:
   `dotnet build -p:SkipUIBuild=true`
-- **After making UI changes**, run ESLint AND Prettier — they are separate CI gates and `npm run lint` does NOT include Prettier (neither does `npm run build`, which runs ESLint + `tsc`):
+- **After making UI changes**, run ESLint, Prettier AND `npm test` — they are separate CI gates and `npm run lint` does NOT include Prettier (neither does `npm run build`, which runs ESLint + `tsc`):
   `npm run lint && npx prettier --check "src/**/*.{ts,tsx,css}"` (use `npm run format` to auto-fix)
 
 ## CI/CD (GitHub Actions)
 
-- **`pr.yml`** (on PR to main) - Detects changed paths (TS/C#), conditionally runs: Build TS (ubuntu), Build C# (windows), Format TS (Prettier), Format C# (`dotnet format --verify-no-changes`), Lint TS (ESLint), Lint C# (ReSharper inspectcode)
+- **`pr.yml`** (on PR to main) - Detects changed paths (TS/C#), conditionally runs: Build TS (ubuntu), Build C# (windows), Format TS (Prettier), Format C# (`dotnet format --verify-no-changes`), Lint TS (ESLint), Test TS (Vitest), Lint C# (ReSharper inspectcode)
 - **`release.yml`** (on push to main) - Same checks + auto-increment patch version from latest git tag, publish standalone + framework-dependent .exe, create GitHub Release with both artifacts
 
 ## Notes
