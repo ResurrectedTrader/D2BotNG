@@ -17,8 +17,12 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
-import { UserIcon, ChevronUpDownIcon } from "@heroicons/react/24/outline";
-import { EmptyState } from "@/components/ui";
+import {
+  UserIcon,
+  ChevronUpDownIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
+import { Button, EmptyState } from "@/components/ui";
 import {
   GameFlavor,
   GameVariant,
@@ -452,9 +456,12 @@ export function CharacterViewer() {
   // resolve sprites are a lazy chunk, so both arrive after the list does — and only for v2, so
   // selecting a v1 character costs neither request.
   const isCaptured = selected?.schema === 2;
-  const { data: capturedDetail } = useCapturedCharacter(
-    isCaptured ? selected.key : null,
-  );
+  const {
+    data: capturedDetail,
+    error: captureError,
+    refetch: refetchCapture,
+    isFetching: fetchingCapture,
+  } = useCapturedCharacter(isCaptured ? selected.key : null);
   // The selected character's own game tables: a D2R capture's ids index D2R's, which number the
   // same items differently. Read off the summary, so it is known before the capture arrives.
   const engine = useToolkit(!!isCaptured, selected?.variant);
@@ -512,6 +519,31 @@ export function CharacterViewer() {
     // the cache is keyed per capture, so EVERY switch to a v2 character passes through here.
     // Rendering the chrome against a half-filled message would show a level 0 nobody, so the body
     // waits for the pull; the picker does not, or the reader would lose the only way back out.
+    // A pull that failed is said, with a way to ask again — not left reading "Loading" for good,
+    // since nothing would ever retry it: the capture is only refetched when the bot reports.
+    if (!capturedDetail && captureError && !fetchingCapture) {
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {selector}
+          </div>
+          <EmptyState
+            icon={ExclamationTriangleIcon}
+            title={`Could not load ${selected.charName || selected.profile}`}
+            description={
+              captureError instanceof Error
+                ? captureError.message
+                : "Reading the character's capture failed."
+            }
+            action={
+              <Button variant="secondary" onClick={() => void refetchCapture()}>
+                Try again
+              </Button>
+            }
+          />
+        </div>
+      );
+    }
     if (!capturedDetail) {
       return (
         <div className="space-y-4">
