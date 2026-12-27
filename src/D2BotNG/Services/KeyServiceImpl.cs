@@ -25,15 +25,19 @@ public class KeyServiceImpl : KeyService.KeyServiceBase
     private async Task PropagateKeyListChangeAsync(string oldName, string? newName)
     {
         var profiles = await _profileRepository.GetAllAsync();
-        var affected = profiles.Where(p => p.KeyList == oldName).ToList();
-        foreach (var profile in affected)
+        var affected = profiles.Where(p => p.KeyList == oldName).Select(p => p.Name).ToList();
+        foreach (var profileName in affected)
         {
-            profile.KeyList = newName ?? "";
-            await _profileRepository.UpdateAsync(profile);
+            await _profileRepository.UpdateByKeyAsync(profileName, p =>
+            {
+                if (p.KeyList != oldName) return default;
+                p.KeyList = newName ?? "";
+                return p;
+            });
 
             if (string.IsNullOrEmpty(newName))
             {
-                var instance = _profileEngine.GetInstance(profile.Name);
+                var instance = _profileEngine.GetInstance(profileName);
                 if (instance != null) instance.KeyName = null;
             }
         }
@@ -139,40 +143,50 @@ public class KeyServiceImpl : KeyService.KeyServiceBase
 
     public override async Task<Empty> HoldKey(KeyIdentity request, ServerCallContext context)
     {
-        var keyList = await _keyListRepository.GetByKeyAsync(request.KeyListName);
+        var keyFound = false;
+        var keyList = await _keyListRepository.UpdateByKeyAsync(request.KeyListName, list =>
+        {
+            var key = list.Keys.FirstOrDefault(k => k.Name == request.KeyName);
+            if (key == null) return default;
+            keyFound = true;
+            key.Held = true;
+            return list;
+        });
         if (keyList == null)
         {
             throw new RpcException(new Status(StatusCode.NotFound, $"KeyList {request.KeyListName} not found"));
         }
 
-        var key = keyList.Keys.FirstOrDefault(k => k.Name == request.KeyName);
-        if (key == null)
+        if (!keyFound)
         {
             throw new RpcException(new Status(StatusCode.NotFound, $"Key {request.KeyName} not found"));
         }
 
-        key.Held = true;
-        await _keyListRepository.UpdateAsync(keyList);
         await _profileEngine.BroadcastKeyListsSnapshotAsync();
         return new Empty();
     }
 
     public override async Task<Empty> ReleaseHeldKey(KeyIdentity request, ServerCallContext context)
     {
-        var keyList = await _keyListRepository.GetByKeyAsync(request.KeyListName);
+        var keyFound = false;
+        var keyList = await _keyListRepository.UpdateByKeyAsync(request.KeyListName, list =>
+        {
+            var key = list.Keys.FirstOrDefault(k => k.Name == request.KeyName);
+            if (key == null) return default;
+            keyFound = true;
+            key.Held = false;
+            return list;
+        });
         if (keyList == null)
         {
             throw new RpcException(new Status(StatusCode.NotFound, $"KeyList {request.KeyListName} not found"));
         }
 
-        var key = keyList.Keys.FirstOrDefault(k => k.Name == request.KeyName);
-        if (key == null)
+        if (!keyFound)
         {
             throw new RpcException(new Status(StatusCode.NotFound, $"Key {request.KeyName} not found"));
         }
 
-        key.Held = false;
-        await _keyListRepository.UpdateAsync(keyList);
         await _profileEngine.BroadcastKeyListsSnapshotAsync();
         return new Empty();
     }

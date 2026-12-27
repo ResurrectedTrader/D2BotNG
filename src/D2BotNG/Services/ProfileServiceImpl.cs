@@ -68,7 +68,14 @@ public class ProfileServiceImpl : ProfileService.ProfileServiceBase
         }
         else
         {
-            await _profileRepository.UpdateAsync(profile);
+            // The counters are the engine's: take them from the profile as stored at the moment of
+            // the write, not from the copy read above, or a run counted in between is undone.
+            var stored = await _profileRepository.UpdateByKeyAsync(profile.Name, current =>
+            {
+                profile.PreserveStatsFrom(current);
+                return profile;
+            });
+            if (stored == null) throw RpcExceptions.NotFound("Profile", profile.Name);
             await _profileEngine.NotifyProfileStateChangedAsync(profile.Name, includeProfile: true);
         }
 
@@ -163,9 +170,7 @@ public class ProfileServiceImpl : ProfileService.ProfileServiceBase
                 continue;
             }
 
-            profile.ScheduleEnabled = true;
-            await _profileRepository.UpdateAsync(profile);
-            await _profileEngine.NotifyProfileStateChangedAsync(name, includeProfile: true);
+            await _profileEngine.UpdateProfileAndNotifyAsync(name, p => p.ScheduleEnabled = true);
         }
         if (notFound != null)
             throw RpcExceptions.NotFound("Profile(s)", string.Join(", ", notFound));
@@ -185,9 +190,7 @@ public class ProfileServiceImpl : ProfileService.ProfileServiceBase
                 continue;
             }
 
-            profile.ScheduleEnabled = false;
-            await _profileRepository.UpdateAsync(profile);
-            await _profileEngine.NotifyProfileStateChangedAsync(name, includeProfile: true);
+            await _profileEngine.UpdateProfileAndNotifyAsync(name, p => p.ScheduleEnabled = false);
         }
         if (notFound != null)
             throw RpcExceptions.NotFound("Profile(s)", string.Join(", ", notFound));

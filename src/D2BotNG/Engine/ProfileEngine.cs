@@ -246,10 +246,21 @@ public class ProfileEngine
         }
     }
 
-    public async Task UpdateProfileAndNotifyAsync(Profile profile)
+    /// <summary>
+    /// Changes a stored profile by name, under the repository lock, then tells clients. Works on
+    /// the profile as stored at that moment, so it neither loses nor undoes a concurrent change
+    /// to another field — a user's save, or another counter.
+    /// </summary>
+    /// <returns>The profile after the change, or null when there is no such profile.</returns>
+    public async Task<Profile?> UpdateProfileAndNotifyAsync(string profileName, Action<Profile> change)
     {
-        await _profileRepository.UpdateAsync(profile);
-        await NotifyProfileStateChangedAsync(profile.Name, includeProfile: true);
+        var profile = await _profileRepository.UpdateByKeyAsync(profileName, p =>
+        {
+            change(p);
+            return p;
+        });
+        if (profile != null) await NotifyProfileStateChangedAsync(profileName, includeProfile: true);
+        return profile;
     }
 
     public async Task NotifyProfileStateChangedAsync(string profileName, bool includeProfile = false)
@@ -753,22 +764,17 @@ public class ProfileEngine
 
     public async Task<bool> ResetStatsAsync(string profileName)
     {
-        var profile = await _profileRepository.GetByKeyAsync(profileName);
-        if (profile == null)
+        var profile = await UpdateProfileAndNotifyAsync(profileName, p =>
         {
-            return false;
-        }
+            p.Runs = 0;
+            p.Chickens = 0;
+            p.Deaths = 0;
+            p.Crashes = 0;
+            p.Restarts = 0;
+            p.KeyRuns = 0;
+        });
 
-        profile.Runs = 0;
-        profile.Chickens = 0;
-        profile.Deaths = 0;
-        profile.Crashes = 0;
-        profile.Restarts = 0;
-        profile.KeyRuns = 0;
-        await _profileRepository.UpdateAsync(profile);
-        await NotifyProfileStateChangedAsync(profileName, includeProfile: true);
-
-        return true;
+        return profile != null;
     }
 
     private async Task RunProfileAsync(ProfileInstance instance)
@@ -1364,13 +1370,7 @@ public class ProfileEngine
     {
         var profileName = instance.ProfileName;
 
-        var profile = await _profileRepository.GetByKeyAsync(profileName);
-        if (profile != null)
-        {
-            profile.Crashes++;
-            await _profileRepository.UpdateAsync(profile);
-            await NotifyProfileStateChangedAsync(profileName, includeProfile: true);
-        }
+        var profile = await UpdateProfileAndNotifyAsync(profileName, p => p.Crashes++);
 
         var maxCrashRetries = profile != null
             ? (await ResolveFrameworkAsync(profile))?.MaxCrashRetriesOrDefault() ?? 5

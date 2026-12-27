@@ -463,33 +463,33 @@ public class D2BSMessageHandler : BackgroundService
 
     private async Task HandleUpdateRunsAsync(Profile profile)
     {
-        profile.Runs++;
         var rollover = false;
-        if (profile.RunsPerKey > 0)
+        var updated = await _profileEngine.UpdateProfileAndNotifyAsync(profile.Name, p =>
         {
-            profile.KeyRuns++;
-            if (profile.KeyRuns >= profile.RunsPerKey)
+            p.Runs++;
+            if (p.RunsPerKey > 0)
             {
-                profile.KeyRuns = 0;
-                rollover = true;
+                p.KeyRuns++;
+                if (p.KeyRuns >= p.RunsPerKey)
+                {
+                    p.KeyRuns = 0;
+                    rollover = true;
+                }
             }
-        }
-        await _profileEngine.UpdateProfileAndNotifyAsync(profile);
+        });
 
-        if (rollover)
-            HandleRestartProfile(profile.Name, rotateKey: profile.SwitchKeysOnRestart);
+        if (updated != null && rollover)
+            HandleRestartProfile(updated.Name, rotateKey: updated.SwitchKeysOnRestart);
     }
 
     private async Task HandleUpdateChickensAsync(Profile profile)
     {
-        profile.Chickens++;
-        await _profileEngine.UpdateProfileAndNotifyAsync(profile);
+        await _profileEngine.UpdateProfileAndNotifyAsync(profile.Name, p => p.Chickens++);
     }
 
     private async Task HandleUpdateDeathsAsync(Profile profile)
     {
-        profile.Deaths++;
-        await _profileEngine.UpdateProfileAndNotifyAsync(profile);
+        await _profileEngine.UpdateProfileAndNotifyAsync(profile.Name, p => p.Deaths++);
     }
 
     private void HandlePrintToItemLog(Profile profile, string itemJson)
@@ -607,22 +607,23 @@ public class D2BSMessageHandler : BackgroundService
     private async Task HandleSetProfileAsync(Profile profile, string[] args)
     {
         // Args: account, password, character, difficulty, realm, infoTag, d2path
-        if (args.Length > 0 && !string.IsNullOrEmpty(args[0]))
-            profile.Account = args[0];
-        if (args.Length > 1 && !string.IsNullOrEmpty(args[1]))
-            profile.Password = args[1];
-        if (args.Length > 2 && !string.IsNullOrEmpty(args[2]))
-            profile.Character = args[2];
-        if (args.Length > 3 && !string.IsNullOrEmpty(args[3]))
-            profile.Difficulty = EnumConverters.ParseDifficulty(args[3]);
-        if (args.Length > 4 && !string.IsNullOrEmpty(args[4]))
-            profile.Realm = EnumConverters.ParseRealm(args[4]);
-        if (args.Length > 5 && !string.IsNullOrEmpty(args[5]))
-            profile.InfoTag = args[5];
-        if (args.Length > 6 && !string.IsNullOrEmpty(args[6]))
-            profile.D2Path = args[6];
-
-        await _profileEngine.UpdateProfileAndNotifyAsync(profile);
+        await _profileEngine.UpdateProfileAndNotifyAsync(profile.Name, p =>
+        {
+            if (args.Length > 0 && !string.IsNullOrEmpty(args[0]))
+                p.Account = args[0];
+            if (args.Length > 1 && !string.IsNullOrEmpty(args[1]))
+                p.Password = args[1];
+            if (args.Length > 2 && !string.IsNullOrEmpty(args[2]))
+                p.Character = args[2];
+            if (args.Length > 3 && !string.IsNullOrEmpty(args[3]))
+                p.Difficulty = EnumConverters.ParseDifficulty(args[3]);
+            if (args.Length > 4 && !string.IsNullOrEmpty(args[4]))
+                p.Realm = EnumConverters.ParseRealm(args[4]);
+            if (args.Length > 5 && !string.IsNullOrEmpty(args[5]))
+                p.InfoTag = args[5];
+            if (args.Length > 6 && !string.IsNullOrEmpty(args[6]))
+                p.D2Path = args[6];
+        });
     }
 
     /// <summary>
@@ -680,8 +681,7 @@ public class D2BSMessageHandler : BackgroundService
 
         if (args.Length > 1 && !string.IsNullOrEmpty(args[1]))
         {
-            targetProfile.InfoTag = args[1];
-            await _profileEngine.UpdateProfileAndNotifyAsync(targetProfile);
+            await _profileEngine.UpdateProfileAndNotifyAsync(targetProfile.Name, p => p.InfoTag = args[1]);
         }
 
         await _profileEngine.StartProfileAsync(targetProfile.Name);
@@ -689,8 +689,7 @@ public class D2BSMessageHandler : BackgroundService
 
     private async Task HandleSetTagAsync(Profile profile, string tag)
     {
-        profile.InfoTag = tag;
-        await _profileEngine.UpdateProfileAndNotifyAsync(profile);
+        profile = await _profileEngine.UpdateProfileAndNotifyAsync(profile.Name, p => p.InfoTag = tag) ?? profile;
 
         var instance = _profileEngine.GetInstance(profile.Name);
         var export = LegacyProfileExport.FromProfile(profile, instance);
@@ -764,10 +763,9 @@ public class D2BSMessageHandler : BackgroundService
         var target = await ResolveTargetAsync(sender, args);
         if (target == null) return;
 
-        target.ScheduleEnabled = enabled;
         _messageService.AddMessage(target.Name,
             enabled ? "Schedule enabled" : "Schedule disabled",
             enabled ? MessageColor.ColorGreen : MessageColor.ColorGold);
-        await _profileEngine.UpdateProfileAndNotifyAsync(target);
+        await _profileEngine.UpdateProfileAndNotifyAsync(target.Name, p => p.ScheduleEnabled = enabled);
     }
 }
