@@ -255,7 +255,35 @@ public class UpdateManager
         }
     }
 
+    // 1 while StartUpdateAsync is downloading and installing. Two at once would race over the
+    // same staging file and the same .old rename — the second could move the freshly installed
+    // exe aside, or fail and report an error over the first's progress.
+    private int _updating;
+
+    /// <summary>Claims the one update slot; false when an update is already under way.</summary>
+    internal bool TryBeginUpdate() => Interlocked.CompareExchange(ref _updating, 1, 0) == 0;
+
+    internal void EndUpdate() => Volatile.Write(ref _updating, 0);
+
     public async Task StartUpdateAsync(CancellationToken cancellationToken = default)
+    {
+        if (!TryBeginUpdate())
+        {
+            _logger.LogInformation("An update is already being downloaded or installed; ignoring this request");
+            return;
+        }
+
+        try
+        {
+            await DownloadAndInstallAsync(cancellationToken);
+        }
+        finally
+        {
+            EndUpdate();
+        }
+    }
+
+    private async Task DownloadAndInstallAsync(CancellationToken cancellationToken)
     {
         var status = GetStatus();
 
