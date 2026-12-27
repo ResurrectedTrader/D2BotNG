@@ -3,9 +3,12 @@ name: PR Checks
 on:
   pull_request:
     branches: [main]
+  # Each merge is checked too: a pull request's own run may predate other merges.
+  push:
+    branches: [main]
 
 concurrency:
-  group: pr-${{ github.event.pull_request.number }}
+  group: pr-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -17,6 +20,8 @@ jobs:
       cs: ${{ steps.filter.outputs.cs }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: dorny/paths-filter@v4
         id: filter
         with:
