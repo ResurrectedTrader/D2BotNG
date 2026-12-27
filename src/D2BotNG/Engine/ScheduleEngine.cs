@@ -53,7 +53,7 @@ public class ScheduleEngine
         }
     }
 
-    private async Task CheckSchedulesAsync()
+    internal async Task CheckSchedulesAsync()
     {
         // Uses local time intentionally: schedule periods like "22:00-06:00" represent
         // user-local wall-clock hours, not UTC offsets.
@@ -79,7 +79,10 @@ public class ScheduleEngine
                 _logger.LogInformation("Schedule starting profile {Name}", profile.Name);
                 await _profileEngine.StartProfileAsync(profile.Name);
             }
-            else if (!shouldRun && instance.State is RunState.Running)
+            // Not just Running: a profile still Starting would launch its game after the window
+            // closed, and one in Error is usually waiting out a crash-recovery delay that ends
+            // in a restart. Stopping cancels both.
+            else if (!shouldRun && instance.State is RunState.Running or RunState.Starting or RunState.Error)
             {
                 _logger.LogInformation("Schedule stopping profile {Name}", profile.Name);
                 await _profileEngine.StopProfileAsync(profile.Name);
