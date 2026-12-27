@@ -87,6 +87,18 @@ export function ProfilesPage() {
     new Set(),
   );
 
+  // Drop names that no longer exist (deleted or renamed, here or elsewhere). Left in,
+  // they keep the bulk buttons in selection mode — "Start (0)" instead of "Start All"
+  // once every selected profile is gone — and would reselect a profile later
+  // created under the same name.
+  useEffect(() => {
+    const names = new Set(profilesData.map((p) => p.profile.name));
+    setSelectedProfiles((prev) => {
+      const kept = [...prev].filter((name) => names.has(name));
+      return kept.length === prev.size ? prev : new Set(kept);
+    });
+  }, [profilesData]);
+
   // Escape clears the multi-select, unless a dialog is open (Escape closes it instead).
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
