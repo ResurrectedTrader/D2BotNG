@@ -118,7 +118,7 @@ public class DiscordService : BackgroundService, IHandoffParticipant
         }
     }
 
-    private async Task HandleSettingsChangeAsync(Settings settings)
+    internal async Task HandleSettingsChangeAsync(Settings settings)
     {
         await _reconnectLock.WaitAsync();
         try
@@ -152,7 +152,7 @@ public class DiscordService : BackgroundService, IHandoffParticipant
                 {
                     _logger.LogInformation("Discord settings changed, reconnecting...");
                     await DisconnectAsync();
-                    await ConnectAsync(discord.Token!, CancellationToken.None);
+                    await ConnectAsync(discord, CancellationToken.None);
                 }
                 else
                 {
@@ -183,31 +183,23 @@ public class DiscordService : BackgroundService, IHandoffParticipant
             return;
         }
 
-        await ConnectAsync(discord.Token, stoppingToken);
+        await ConnectAsync(discord, stoppingToken);
     }
 
-    private async Task ConnectAsync(string token, CancellationToken stoppingToken)
+    /// <summary>The guild the bot registers its commands in and announces to.</summary>
+    internal ulong GuildId => _guildId;
+
+    private async Task ConnectAsync(DiscordSettings discord, CancellationToken stoppingToken)
     {
         _clientCts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
 
-        _client = new DiscordSocketClient(new DiscordSocketConfig
-        {
-            LogLevel = LogSeverity.Info,
-            GatewayIntents = GatewayIntents.Guilds
-        });
-
-        _client.Log += Log;
-        _client.Ready += OnReady;
-        _client.SlashCommandExecuted += OnSlashCommandExecuted;
-
         try
         {
-            await _client.LoginAsync(TokenType.Bot, token);
-            await _client.StartAsync();
+            await StartClientAsync(discord.Token);
 
             _currentEnabled = true;
-            _currentToken = token;
-            _currentPassword = (await _settingsRepository.GetAsync()).Discord.Password;
+            _currentToken = discord.Token;
+            _currentPassword = discord.Password;
 
             _logger.LogInformation("Discord bot started");
         }
@@ -218,12 +210,33 @@ public class DiscordService : BackgroundService, IHandoffParticipant
         }
     }
 
+    /// <summary>
+    /// Creates, logs in and starts the gateway client. Virtual so tests can drive the
+    /// settings/reconnect logic without a network.
+    /// </summary>
+    internal virtual async Task StartClientAsync(string token)
+    {
+        _client = new DiscordSocketClient(new DiscordSocketConfig
+        {
+            LogLevel = LogSeverity.Info,
+            GatewayIntents = GatewayIntents.Guilds
+        });
+
+        _client.Log += Log;
+        _client.Ready += OnReady;
+        _client.SlashCommandExecuted += OnSlashCommandExecuted;
+
+        await _client.LoginAsync(TokenType.Bot, token);
+        await _client.StartAsync();
+    }
+
     private async Task DisconnectAsync()
     {
+        // The guild id is configuration, not connection state: it must survive the
+        // disconnect that precedes every reconnect, since ConnectAsync never sets it.
         _currentEnabled = false;
         _currentToken = null;
         _authenticatedUsers.Clear();
-        _guildId = 0;
 
         _clientCts?.Cancel();
         _clientCts?.Dispose();
