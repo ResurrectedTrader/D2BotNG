@@ -180,7 +180,7 @@ Backward-compatible HTTP API for legacy D2Bot# tools (e.g., Limedrop, D2BS scrip
 - **LegacyApiMiddleware** - ASP.NET middleware intercepting base64-encoded POST requests (skips gRPC-Web)
 - **LegacyApiHandler** - Handles all legacy functions: challenge, validate, profiles, start, stop, store/retrieve/delete, query, get/put, emit, settag, gameaction, etc.
 - **SessionManager** - Per-client AES session key management (keyed by IP + user agent)
-- **GameActionScheduler** - IHostedService that queues game actions (start/stop/mule) for deferred execution based on profile state changes
+- **GameActionScheduler** - IHostedService that queues game actions (start/stop/mule) for deferred execution: an action goes to a legacy profile that is stopped when it is queued, else to the next one to stop
 - **NotificationQueue** - Per-user notification queuing for legacy polling clients
 - **WebhookService** - Outbound HTTP webhooks for setTag/emit events
 - **AesEncryption** - AES-128 CBC encryption for legacy session auth
