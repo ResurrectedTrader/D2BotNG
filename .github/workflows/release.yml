@@ -1,10 +1,8 @@
 name: Release
 
 on:
-  push:
-    branches: [main]
-  # A manual run builds and releases everything, for a push that changed no code
-  # (a CI fix) or a release that failed after its checks passed.
+  # Run by hand only, so merges can pile up into one release. It checks and builds
+  # everything on main; pr.yml checks each merge as it lands.
   workflow_dispatch:
 
 concurrency:
