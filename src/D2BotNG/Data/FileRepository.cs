@@ -173,10 +173,11 @@ public abstract class FileRepository<TItem, TList> : IDisposable
 
             return migrated;
         }
-        catch (InvalidProtocolBufferException ex)
+        catch (Exception ex) when (ex is InvalidProtocolBufferException or InvalidJsonException)
         {
-            // InvalidJsonException derives from InvalidProtocolBufferException, so this
-            // catches both malformed-JSON and schema-mismatch failures.
+            // Both are needed: InvalidJsonException (malformed JSON — truncated, zero-filled)
+            // derives from IOException, not InvalidProtocolBufferException (schema mismatch).
+            // Catching IOException instead would also quarantine a file that is merely locked.
             QuarantineCorruptFile(ex);
             return false;
         }
