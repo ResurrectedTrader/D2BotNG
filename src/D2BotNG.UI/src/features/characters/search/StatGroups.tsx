@@ -52,7 +52,8 @@ const REFUSAL_NOTES: Record<CountedRowRefusal, string> = {
  *
  * The builder clamps it too, because the store rejects a count outside 1..N rather than repairing
  * it — but clamping only there would let the header read "at least 3 of 2" while 2 was asked. An
- * empty box is left alone: blank means "all of them", which is a value rather than a mistake.
+ * empty box is left alone: blank means "all of them" (under "at most", no bound), which is a value
+ * rather than a mistake.
  */
 function clampCount(
   typed: string,
@@ -233,14 +234,23 @@ function GroupCard({
           className="text-[11px]"
           width="9rem"
           value={group.atMost ? "most" : "least"}
-          onChange={(mode) => onChange({ ...group, atMost: mode === "most" })}
+          onChange={(mode) => {
+            // The range depends on the mode, so the count is held inside the new one: "at most 0"
+            // turned into "at least" would read "at least 0" while 1 was sent.
+            const next = { ...group, atMost: mode === "most" };
+            onChange({
+              ...next,
+              minMatches: clampCount(group.minMatches, next, rows.length),
+            });
+          }}
           options={[
             { value: "least", label: "at least" },
             { value: "most", label: "at most" },
           ]}
         />
         {/* Blank means all of them, which is what the contract reads an absent count as — so the
-            placeholder is the count rather than a hint. */}
+            placeholder is the count rather than a hint. Under "at most" blank is no bound at all,
+            hence the dash: the group then constrains nothing and is left out of the request. */}
         <NumberBox
           size="sm"
           width="2.5rem"

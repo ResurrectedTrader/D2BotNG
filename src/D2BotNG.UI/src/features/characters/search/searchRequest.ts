@@ -432,7 +432,10 @@ function conditionFor(
 export interface StatFilterGroup {
   id: number;
   rows: StatFilterRow[];
-  /** As typed. Blank = all of them, which is what the contract reads an absent `min_matches` as. */
+  /**
+   * As typed. Blank = all of them, which is what the contract reads an absent `min_matches` as —
+   * except under `atMost`, where blank is no bound and the group constrains nothing.
+   */
   minMatches: string;
   /**
    * Reads the count as an upper bound instead of a lower one.
@@ -647,6 +650,10 @@ function buildGroups(
     if (rows.length === 0) continue;
 
     const count = parseBound(group.minMatches);
+    // "At most" with no number is no upper bound at all, as its "—" placeholder says — the same
+    // vacuous filter as "at most N of N" below, so it is dropped with it. Falling through to the
+    // plain AND below sent "every one of these", the opposite of what the header reads.
+    if (count === undefined && group.atMost) continue;
     if (count === undefined) {
       // Plain AND: every row stands alone, and each keeps whatever shape it needs.
       for (const row of rows) {
