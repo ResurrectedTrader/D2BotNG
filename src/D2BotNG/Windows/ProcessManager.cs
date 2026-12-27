@@ -79,6 +79,40 @@ public class ProcessManager : IDisposable
         return true;
     }
 
+    /// <summary>How long a DLL load may take before it is reported as slow.</summary>
+    private static readonly TimeSpan LoadPatience = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// How long a DLL load may take before the launch fails. A load used to be abandoned silently
+    /// after <see cref="LoadPatience"/> and the launch carried on regardless, so a DllMain slower
+    /// than that still worked. Failing at that point would break those, so a slow load is waited
+    /// out instead; only one that never returns fails, since that loader is deadlocked and its
+    /// game would never come up.
+    /// </summary>
+    private static readonly TimeSpan LoadCeiling = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// Waits for a remote LoadLibrary thread, calling <paramref name="onSlow"/> once if it is
+    /// still running after <paramref name="patience"/>. Returns false if it is still running
+    /// after <paramref name="ceiling"/>.
+    /// </summary>
+    internal static async Task<bool> WaitForLoadAsync(nint thread, TimeSpan patience, TimeSpan ceiling, Action onSlow)
+    {
+        // Polled instead of blocking so the thread is released between checks.
+        if (await WaitForSingleObjectAsync(thread, patience)) return true;
+        onSlow();
+        return await WaitForSingleObjectAsync(thread, ceiling - patience);
+    }
+
+    /// <summary>
+    /// Whether a LoadLibrary thread loaded its module, from its exit code. In a 32-bit target —
+    /// the game — the code is the whole HMODULE, so zero is the failure LoadLibrary returns. In a
+    /// 64-bit one it is only the low 32 bits, which can be zero for a module that did load, so a
+    /// zero is checked against the target's module list before it counts as a failure.
+    /// </summary>
+    internal static bool LoadLibrarySucceeded(uint exitCode, Func<bool> moduleIsLoaded) =>
+        exitCode != 0 || moduleIsLoaded();
+
     public async Task<bool> InjectDllAsync(Process process, string dllPath)
     {
         if (!File.Exists(dllPath))
@@ -123,6 +157,10 @@ public class ProcessManager : IDisposable
                 return false;
             }
 
+            // Cleared when the remote thread may still be reading the path, since freeing it then
+            // would hand LoadLibraryW freed memory. The few bytes are left to the process, which
+            // a failed launch kills anyway.
+            var freeRemoteMemory = true;
             try
             {
                 // Write DLL path
@@ -150,15 +188,41 @@ public class ProcessManager : IDisposable
                 }
 
                 using var threadHandle = new SafeProcessHandle(rawThreadHandle, ownsHandle: true);
-                // Poll instead of blocking so the thread is released between checks
-                await WaitForSingleObjectAsync(threadHandle.DangerousGetHandle(), TimeSpan.FromSeconds(5));
+                var finished = await WaitForLoadAsync(threadHandle.DangerousGetHandle(),
+                    LoadPatience, LoadCeiling,
+                    () => _logger.LogWarning(
+                        "Loading {Dll} into process {Pid} is taking longer than {Seconds}s; still waiting",
+                        dllPath, process.Id, LoadPatience.TotalSeconds));
+                if (!finished)
+                {
+                    freeRemoteMemory = false;
+                    _logger.LogError("Loading {Dll} into process {Pid} did not finish within {Seconds}s",
+                        dllPath, process.Id, LoadCeiling.TotalSeconds);
+                    return false;
+                }
+
+                if (!GetExitCodeThread(threadHandle.DangerousGetHandle(), out var exitCode))
+                {
+                    _logger.LogError("Could not read the result of loading {Dll} into process {Pid} (error {Error})",
+                        dllPath, process.Id, Marshal.GetLastWin32Error());
+                    return false;
+                }
+
+                var handle = processHandle.DangerousGetHandle();
+                if (!LoadLibrarySucceeded(exitCode,
+                        () => RemoteModule.GetModuleBase(handle, Path.GetFileName(fullPath)) != 0))
+                {
+                    _logger.LogError("LoadLibraryW failed to load {Dll} into process {Pid}", dllPath, process.Id);
+                    return false;
+                }
 
                 _logger.LogDebug("Successfully injected {Dll} into process {Pid}", dllPath, process.Id);
                 return true;
             }
             finally
             {
-                VirtualFreeEx(processHandle.DangerousGetHandle(), remoteMemory, 0, MEM_RELEASE);
+                if (freeRemoteMemory)
+                    VirtualFreeEx(processHandle.DangerousGetHandle(), remoteMemory, 0, MEM_RELEASE);
             }
         }
         catch (Exception ex)

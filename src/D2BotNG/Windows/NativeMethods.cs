@@ -86,6 +86,11 @@ public static class NativeMethods
     [DllImport("kernel32.dll", SetLastError = true)]
     public static extern uint WaitForSingleObject(nint hHandle, uint dwMilliseconds);
 
+    // The exit code is a DWORD whatever the target's bitness, so for a LoadLibrary thread in a
+    // 64-bit target it holds only the low half of the HMODULE.
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool GetExitCodeThread(nint hThread, out uint lpExitCode);
+
     #endregion
 
     #region kernel32.dll - Process Creation
