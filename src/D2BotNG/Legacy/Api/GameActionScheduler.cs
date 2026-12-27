@@ -60,8 +60,19 @@ public class GameActionScheduler : BackgroundService, IHandoffParticipant
         {
             await foreach (var evt in _eventBroadcaster.Subscribe(clientId, stoppingToken))
             {
-                if (evt.EventCase == Event.EventOneofCase.ProfileState)
+                if (evt.EventCase != Event.EventOneofCase.ProfileState)
+                    continue;
+
+                // One failed event must not end the loop: nothing restarts it, so every
+                // queued action would then wait until the manager restarts.
+                try
+                {
                     await HandleProfileStateAsync(evt.ProfileState);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error handling game actions for profile {Profile}", evt.ProfileState.ProfileName);
+                }
             }
         }
         catch (OperationCanceledException)
@@ -73,6 +84,10 @@ public class GameActionScheduler : BackgroundService, IHandoffParticipant
             _logger.LogError(ex, "Error processing events in GameActionScheduler");
         }
     }
+
+    /// <summary>Starts a profile to run its game action. Virtual so tests can stand in for the launch.</summary>
+    internal virtual Task<bool> StartProfileAsync(string profileName) =>
+        _profileEngine.StartProfileAsync(profileName, nameof(HandleProfileStateAsync));
 
     private async Task HandleProfileStateAsync(ProfileState state)
     {
@@ -123,7 +138,7 @@ public class GameActionScheduler : BackgroundService, IHandoffParticipant
             profile.InfoTag = actionJson;
             await _profileRepository.UpdateAsync(profile);
             await _profileEngine.NotifyProfileStateChangedAsync(profileName, includeProfile: true);
-            await _profileEngine.StartProfileAsync(profileName);
+            await StartProfileAsync(profileName);
         }
         // Restart profile if InfoTag contains a pending game action (not an arbitrary script tag)
         else if (!string.IsNullOrEmpty(profile.InfoTag))
@@ -133,7 +148,7 @@ public class GameActionScheduler : BackgroundService, IHandoffParticipant
                 var pendingAction = JsonSerializer.Deserialize<LegacyGameAction>(profile.InfoTag);
                 if (pendingAction is { Action.Length: > 0, Action: not "done" })
                 {
-                    await _profileEngine.StartProfileAsync(profileName);
+                    await StartProfileAsync(profileName);
                 }
             }
             catch (JsonException)
