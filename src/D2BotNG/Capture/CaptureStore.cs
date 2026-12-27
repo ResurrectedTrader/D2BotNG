@@ -451,6 +451,7 @@ public sealed partial class CaptureStore : IDisposable
 
             transaction.Commit();
             _reportedThisSession.Add(characterId);
+            _current[profile] = characterId;
             return ReadSummaries(characterId).FirstOrDefault();
         }
     }
@@ -539,6 +540,11 @@ public sealed partial class CaptureStore : IDisposable
     /// game brings a keyframe. One that does not — the volatile stats alone, a container that
     /// moved — belongs to whichever character the profile is playing now, which is the one its
     /// last named snapshot was for, or after an open the most recently updated of its rows.
+    ///
+    /// Does not record the answer as the profile's current character: the row may have been
+    /// inserted by this very transaction, and a rollback would free its id for SQLite to hand to
+    /// the next insert — another profile's character. <see cref="Apply" /> records it after the
+    /// commit, as it does <see cref="_reportedThisSession" />.
     /// </summary>
     private long ResolveCharacter(string profile, Snapshot snapshot, SqliteTransaction transaction)
     {
@@ -566,15 +572,12 @@ public sealed partial class CaptureStore : IDisposable
                 }
             }
 
-            _current[profile] = id.Value;
             return id.Value;
         }
 
         if (_current.TryGetValue(profile, out var current)) return current;
 
-        var latest = LatestCharacter(profile, transaction) ?? InsertCharacter(profile, "", transaction);
-        _current[profile] = latest;
-        return latest;
+        return LatestCharacter(profile, transaction) ?? InsertCharacter(profile, "", transaction);
     }
 
     private long? FindCharacter(string profile, string name, SqliteTransaction? transaction)
