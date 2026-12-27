@@ -439,7 +439,12 @@ export function ProfilesTable({
       if (anchorIndex !== -1 && targetIndex !== -1) {
         const start = Math.min(anchorIndex, targetIndex);
         const end = Math.max(anchorIndex, targetIndex);
-        const rangeNames = allProfileIds.slice(start, end + 1);
+        // Only the rows on screen: a range crossing a collapsed group must not
+        // select profiles the user cannot see (and would then bulk-start or delete).
+        const groupOf = new Map(profiles.map((p) => [p.name, p.group]));
+        const rangeNames = allProfileIds
+          .slice(start, end + 1)
+          .filter((id) => !collapsedGroups.has(groupOf.get(id) ?? ""));
         onSelectionChange(new Set(rangeNames));
         return;
       }
