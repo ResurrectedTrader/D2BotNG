@@ -39,6 +39,12 @@ export interface StatTerm {
   statIds: number[];
   layer?: number;
   toRaw: StatScale;
+  /**
+   * Maps a typed range onto the raw one, for a scale that is not increasing — where the larger
+   * number typed is the SMALLER number stored, so the ends swap. Absent, each end maps through
+   * `toRaw` on its own.
+   */
+  toRawRange?: (min?: number, max?: number) => { min?: number; max?: number };
 }
 
 export interface StatFilterOption {
@@ -128,9 +134,14 @@ export const MISSING_STRING = "an evil force";
 
 const identity: StatScale = (n) => n;
 
-/** `x << shift`. The default scale for every stat that has no special descFunc. */
+/**
+ * `x << shift`. The default scale for every stat that has no special descFunc.
+ *
+ * Multiplied rather than shifted: `<<` works in 32 bits and wraps, so a large typed bound came out
+ * as a different — sometimes negative — number instead of one past every stored value.
+ */
 function shiftScale(shift: number): StatScale {
-  return shift === 0 ? identity : (display) => display << shift;
+  return shift === 0 ? identity : (display) => display * 2 ** shift;
 }
 
 /**
@@ -143,11 +154,48 @@ const SPECIAL_SCALES: Record<number, StatScale> = {
   // "Hit Causes Monster to Flee" — stored in 128ths of a percent.
   [Func.FleeFrames]: (d) => Math.floor((d * 128) / 100),
   // "Repairs 1 Durability in N Seconds" — the stat holds repairs per 100 seconds, so the displayed
-  // period is its RECIPROCAL.
+  // period is its RECIPROCAL. A range goes through `repairRange` instead, since the ends swap.
   [Func.RepairDurability]: (d) => (d === 0 ? 0 : Math.floor(100 / d)),
   // Life/mana/stamina "by time" — stored in 128ths.
   [Func.ByTime]: (d) => d * 128,
 };
+
+/**
+ * The period "Repairs 1 Durability in N Seconds" prints for a stored rate, as the game works it out
+ * (the toolkit's transcription of the 1.14d arithmetic). Never below 1, and smaller as the rate
+ * grows — the stat is how often, the line is how long between.
+ */
+function repairSeconds(rate: number): number {
+  const seconds = Math.trunc(2500 / rate);
+  return seconds > 30 ? Math.trunc((seconds + 12) / 25) : 1;
+}
+
+/** Past this rate every item prints the same 1 second, so no bound needs to look further. */
+const REPAIR_RATE_LIMIT = 2500;
+
+/**
+ * A typed period range as a range of stored rates — the ends swapped, because a LONGER period is a
+ * SMALLER rate: "at least 10 seconds" is "at most this often". Each end is the exact edge of the
+ * rates that print inside the bound, rather than a reciprocal that rounds the wrong way at one of
+ * them. A bound nothing can meet gives an empty raw range rather than being dropped.
+ */
+function repairRange(
+  min?: number,
+  max?: number,
+): { min?: number; max?: number } {
+  const rates = Array.from({ length: REPAIR_RATE_LIMIT }, (_, i) => i + 1);
+  const out: { min?: number; max?: number } = {};
+  // At least `min` seconds: the fastest rate still printing that long. Every rate prints at least
+  // 1, so a bound of 1 or less is no bound.
+  if (min !== undefined && min > 1) {
+    out.max = rates.filter((r) => repairSeconds(r) >= min).pop() ?? 0;
+  }
+  // At most `max` seconds: the slowest rate already printing that quickly.
+  if (max !== undefined) {
+    out.min = rates.find((r) => repairSeconds(r) <= max) ?? 2147483647;
+  }
+  return out;
+}
 
 /**
  * Substitutes the printf placeholders the string table uses (`%d`, `%+d`, `%i`, `%s`, and the
@@ -289,11 +337,20 @@ function optionsForStat(
 
     // One line with one number, and only the arithmetic behind it differs — see `SPECIAL_SCALES`.
     case Func.FleeFrames:
-    case Func.RepairDurability:
     case Func.ByTime:
       return [
         plain(format(desc, "#"), {}, undefined, SPECIAL_SCALES[row.descFunc]),
       ];
+    case Func.RepairDurability: {
+      const option = plain(
+        format(desc, "#"),
+        {},
+        undefined,
+        SPECIAL_SCALES[row.descFunc],
+      );
+      option.terms[0].toRawRange = repairRange;
+      return [option];
+    }
 
     // A flag: the description IS the mod ("Freezes Target"), and its magnitude is not something
     // anyone searches on.

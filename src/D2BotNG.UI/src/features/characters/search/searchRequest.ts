@@ -302,11 +302,45 @@ export const EMPTY_PROPERTIES: PropertyFilters = {
   flagsNone: 0,
 };
 
+const INT32_MIN = -2147483648;
+const INT32_MAX = 2147483647;
+
+/**
+ * Held inside int32, which is what every bound field on the wire is. Past it the request could not
+ * be encoded at all, and clamping loses nothing: no stored value lies beyond either end, so a bound
+ * there still means "more than anything" or "less than anything".
+ */
+function clampInt32(value: number): number {
+  return Math.min(INT32_MAX, Math.max(INT32_MIN, value));
+}
+
 function parseBound(text: string): number | undefined {
   const trimmed = text.trim();
   if (trimmed === "") return undefined;
   const value = Number(trimmed);
-  return Number.isFinite(value) ? Math.trunc(value) : undefined;
+  return Number.isFinite(value) ? clampInt32(Math.trunc(value)) : undefined;
+}
+
+/**
+ * A typed range in a term's raw scale. Through the term's own range mapping where it has one — a
+ * reciprocal scale swaps the ends — and otherwise each end on its own; clamped either way, since a
+ * scale can carry an in-range number past int32.
+ */
+function rawRange(
+  term: StatTerm,
+  min: number | undefined,
+  max: number | undefined,
+): { min?: number; max?: number } {
+  const raw = term.toRawRange
+    ? term.toRawRange(min, max)
+    : {
+        min: min === undefined ? undefined : term.toRaw(min),
+        max: max === undefined ? undefined : term.toRaw(max),
+      };
+  return {
+    min: raw.min === undefined ? undefined : clampInt32(raw.min),
+    max: raw.max === undefined ? undefined : clampInt32(raw.max),
+  };
 }
 
 /**
@@ -414,10 +448,9 @@ function conditionFor(
   }
 
   if (option.valueBound) {
-    const min = parseBound(row.min);
-    const max = parseBound(row.max);
-    if (min !== undefined) condition.minValue = term.toRaw(min);
-    if (max !== undefined) condition.maxValue = term.toRaw(max);
+    const raw = rawRange(term, parseBound(row.min), parseBound(row.max));
+    if (raw.min !== undefined) condition.minValue = raw.min;
+    if (raw.max !== undefined) condition.maxValue = raw.max;
   }
   return condition;
 }
@@ -466,10 +499,9 @@ function rangeMaxCondition(
     statIds: option.rangeMaxStatIds!,
     ...scope,
   } as StatCondition;
-  const min = parseBound(row.min2);
-  const max = parseBound(row.max2);
-  if (min !== undefined) condition.minValue = scale.toRaw(min);
-  if (max !== undefined) condition.maxValue = scale.toRaw(max);
+  const raw = rawRange(scale, parseBound(row.min2), parseBound(row.max2));
+  if (raw.min !== undefined) condition.minValue = raw.min;
+  if (raw.max !== undefined) condition.maxValue = raw.max;
   return condition;
 }
 
