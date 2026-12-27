@@ -65,6 +65,11 @@ public class HandoffManager
         var successorStarted = false;
         try
         {
+            // Before the snapshot, so it lists every game we started: one launched after it would
+            // be killed by neither instance and adopted by neither. Undone below if the handoff
+            // fails; after a successful one the launches never resume, as this instance exits.
+            await _profileEngine.PauseLaunchesForHandoffAsync(cancellationToken);
+
             var manifest = await BuildManifestAsync(adoptedEventName);
             manifestPath = Path.Combine(Path.GetTempPath(), $"D2BotNG.Handoff.{sessionId}.json");
             await AtomicFile.WriteAllTextAsync(manifestPath, SerializeManifest(manifest), cancellationToken);
@@ -132,6 +137,8 @@ public class HandoffManager
                         + "restarted — two instances writing one data directory would corrupt it");
                 }
 
+                // Either way this instance still manages the games, so it starts them again.
+                _profileEngine.ResumeLaunches();
                 return;
             }
 
@@ -147,6 +154,7 @@ public class HandoffManager
             // once one exists we cannot tell whether it has begun migrating, and sharing the
             // directory with it is the failure this gate prevents.
             if (!successorStarted) _writeGate.Reopen();
+            _profileEngine.ResumeLaunches();
             throw;
         }
     }

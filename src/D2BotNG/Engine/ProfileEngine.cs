@@ -40,6 +40,9 @@ public class ProfileEngine
     /// </summary>
     private volatile bool _handoffInProgress;
 
+    /// <summary>Holds launches back while a handoff snapshots the running games.</summary>
+    private readonly LaunchGate _launchGate = new();
+
     /// <summary>
     /// Cached from settings; passed to each launched game as -noanalytics. Volatile like
     /// <see cref="_startupDelayMs"/>: same pattern of a SettingsChanged write read by launch threads.
@@ -920,26 +923,38 @@ public class ProfileEngine
                 Environment = environment
             };
 
+            // Held back while a handoff is taking its snapshot of running games; see LaunchGate.
+            var heldBack = _launchGate.IsClosed;
+            if (heldBack)
+            {
+                instance.Status = "Waiting for the update to finish";
+                await NotifyProfileStateChangedAsync(profileName);
+            }
+
             // Launch game. Only a failure to get the game up consumes the retry budget — see
             // HandleCrashAsync. Anything that goes wrong after this point is a runtime fault and
             // is retried indefinitely with backoff instead.
             Process gameProcess;
-            try
+            using (await _launchGate.EnterAsync(cancellationToken))
             {
-                gameProcess = await _gameLauncher.LaunchAsync(config, cancellationToken);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch
-            {
-                launchFailed = true;
-                throw;
-            }
+                if (heldBack) instance.Status = "";
+                try
+                {
+                    gameProcess = await _gameLauncher.LaunchAsync(config, cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch
+                {
+                    launchFailed = true;
+                    throw;
+                }
 
-            launched = gameProcess;
-            instance.SetGameProcess(gameProcess);
+                launched = gameProcess;
+                instance.SetGameProcess(gameProcess);
+            }
 
             // Register handle for message routing
             RegisterHandle(instance, gameProcess.GameWindow);
@@ -1694,6 +1709,18 @@ public class ProfileEngine
             }
         });
     }
+
+    /// <summary>
+    /// Holds back new game launches and waits for those already under way to record their
+    /// process, so the handoff snapshot taken next lists every game this manager started.
+    /// Profiles that reach their launch meanwhile wait, and go ahead if
+    /// <see cref="ResumeLaunches"/> is called because the handoff failed.
+    /// </summary>
+    public Task PauseLaunchesForHandoffAsync(CancellationToken cancellationToken = default) =>
+        _launchGate.CloseAsync(cancellationToken);
+
+    /// <summary>Lets launches held back by <see cref="PauseLaunchesForHandoffAsync"/> proceed.</summary>
+    public void ResumeLaunches() => _launchGate.Open();
 
     /// <summary>
     /// Stops engine activity in preparation for handoff WITHOUT terminating game processes.
