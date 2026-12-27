@@ -35,9 +35,10 @@ export interface CommittedFilters {
 
 interface ItemSearchState {
   /**
-   * The game being searched, as the reader chose it; null until they do, which means "the one
-   * there is" (see `ItemSearchTab`). Every filter below is written in that game's tables, which is
-   * why choosing another one starts the search over.
+   * The game being searched: the reader's pick, or the one the tab fell back to (see
+   * `ItemSearchTab`); null only until the tab first shows. Every filter below is written in that
+   * game's tables, which is why choosing another one — by hand or because the chosen game's
+   * captures went — starts the search over.
    */
   variant: GameVariant | null;
   properties: PropertyFilters;
