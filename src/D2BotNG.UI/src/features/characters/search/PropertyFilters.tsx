@@ -343,6 +343,26 @@ function variantBaseOf(
   return bases.size === 1 ? [...bases][0] : null;
 }
 
+/**
+ * Applies new item / type picks, dropping the appearance pick unless it still means the same thing.
+ *
+ * The appearance control only exists while the picks narrow to one base with variants, and a
+ * variant number is that base's: variant 2 of a ring is not variant 2 of an amulet. Kept across a
+ * change of base, the pick stayed in the request with no control left on screen to see or clear
+ * it, and quietly narrowed every later search.
+ */
+function withIdentity(
+  engine: TooltipEngine | null,
+  filters: Filters,
+  next: Pick<Filters, "items" | "itemTypes">,
+): Filters {
+  const before = variantBaseOf(engine, filters.items, filters.itemTypes);
+  const after = variantBaseOf(engine, next.items, next.itemTypes);
+  const keep =
+    filters.gfxIndexes.length === 0 || (after !== null && after === before);
+  return { ...filters, ...next, gfxIndexes: keep ? filters.gfxIndexes : [] };
+}
+
 function GraphicPicker({
   engine,
   filters,
@@ -567,7 +587,14 @@ export function PropertyFilterPanel({
             options={items}
             keyOf={(p) => `${p.kind}:${p.id}`}
             labelOf={(p) => p.name}
-            onChange={(picks) => patch({ items: picks })}
+            onChange={(picks) =>
+              onChange(
+                withIdentity(engine, filters, {
+                  items: picks,
+                  itemTypes: filters.itemTypes,
+                }),
+              )
+            }
             placeholder="Any item"
             width="30rem"
             renderOption={(p) => (
@@ -604,7 +631,14 @@ export function PropertyFilterPanel({
           <IdSelect
             options={types}
             chosen={filters.itemTypes}
-            onChange={(itemTypes) => patch({ itemTypes })}
+            onChange={(itemTypes) =>
+              onChange(
+                withIdentity(engine, filters, {
+                  items: filters.items,
+                  itemTypes,
+                }),
+              )
+            }
             placeholder="Any type"
           />
         </Field>
