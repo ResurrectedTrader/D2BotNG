@@ -1,3 +1,4 @@
+using System.Net;
 using D2BotNG.Capture;
 using D2BotNG.Core.Protos;
 using D2BotNG.Data;
@@ -297,9 +298,43 @@ public class ProfileServiceImpl : ProfileService.ProfileServiceBase
 
     private static void RequireLocalhost(string peer)
     {
-        if (!peer.Contains("127.0.0.1") && !peer.Contains("::1") && !peer.Contains("localhost"))
+        if (!IsLoopbackPeer(peer))
         {
             throw RpcExceptions.PermissionDenied("Window control only allowed from localhost");
         }
+    }
+
+    /// <summary>
+    /// Whether a gRPC peer ("ipv4:127.0.0.1:5000", "ipv6:[::1]:5000") is this machine. The
+    /// address is parsed rather than searched: a substring test let "ipv6:[2001:db8::1]:5000"
+    /// through on its "::1". An IPv4-mapped IPv6 address, which a dual-mode listener reports
+    /// for IPv4 clients, is judged as the IPv4 address it carries.
+    /// </summary>
+    internal static bool IsLoopbackPeer(string? peer)
+    {
+        if (string.IsNullOrEmpty(peer)) return false;
+
+        string host;
+        if (peer.StartsWith("ipv4:", StringComparison.Ordinal))
+        {
+            var rest = peer["ipv4:".Length..];
+            var portSeparator = rest.LastIndexOf(':');
+            host = portSeparator >= 0 ? rest[..portSeparator] : rest;
+        }
+        else if (peer.StartsWith("ipv6:[", StringComparison.Ordinal))
+        {
+            var rest = peer["ipv6:[".Length..];
+            var end = rest.IndexOf(']');
+            if (end < 0) return false;
+            host = rest[..end];
+        }
+        else
+        {
+            return false;
+        }
+
+        if (!IPAddress.TryParse(host, out var address)) return false;
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        return IPAddress.IsLoopback(address);
     }
 }
