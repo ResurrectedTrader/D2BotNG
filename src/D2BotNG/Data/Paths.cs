@@ -8,7 +8,8 @@ namespace D2BotNG.Data;
 /// </summary>
 public class Paths
 {
-    public string BasePath { get; private set; }
+    // Settable internally so a test can move the data folder the way a settings change does.
+    public string BasePath { get; internal set; }
 
     public Paths(SettingsRepository settingsRepository)
     {
